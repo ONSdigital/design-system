@@ -499,7 +499,7 @@ describe('macro: figure', () => {
                 'data-ga-file-name': 'example.csv',
                 'data-ga-link-text': 'Download CSV (1KB)',
                 'data-ga-link-url': '/data/example.csv',
-                'data-ga-link-domain': 'www.staging.onsdigital.co.uk',
+                'data-ga-link-domain': 'example.com',
                 'data-ga-file-size': '0.358',
                 ...additionalAttributes,
             };
@@ -513,7 +513,7 @@ describe('macro: figure', () => {
                             itemsList: [
                                 {
                                     text: 'Download CSV (1KB)',
-                                    url: 'https://www.staging.onsdigital.co.uk/data/example.csv',
+                                    url: 'https://example.com/data/example.csv',
                                     linkAttributes,
                                 },
                             ],
@@ -524,7 +524,7 @@ describe('macro: figure', () => {
             );
             const $link = $('#figure-downloads--example-figure a.ons-list__link');
 
-            expect($link.attr('href')).toBe('https://www.staging.onsdigital.co.uk/data/example.csv');
+            expect($link.attr('href')).toBe('https://example.com/data/example.csv');
             expect($link.text()).toBe('Download CSV (1KB)');
             for (const [attribute, value] of Object.entries(linkAttributes)) {
                 expect($link.attr(attribute)).toBe(value);
