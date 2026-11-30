@@ -536,6 +536,88 @@ describe('macro: list', () => {
         });
     });
 
+    describe('link attributes', () => {
+        it('applies linkAttributes only to the requested standard anchor', () => {
+            const linkAttributes = {
+                'data-ga-event': 'file-download',
+                'data-ga-file-extension': 'csv',
+                'data-ga-link-text': 'Download "CSV" & metadata',
+                'data-download': '',
+            };
+            const $ = cheerio.load(
+                renderComponent('list', {
+                    attributes: { 'data-list': 'list' },
+                    itemsList: [
+                        {
+                            text: 'Download CSV (1KB)',
+                            url: 'https://example.com/example.csv',
+                            attributes: { 'data-item': 'item' },
+                            linkAttributes,
+                        },
+                        {
+                            text: 'Another link',
+                            url: '/another-link',
+                        },
+                    ],
+                }),
+            );
+            const $link = $('.ons-list__item').first().find('a');
+
+            expect($('.ons-list').attr('data-list')).toBe('list');
+            expect($('.ons-list__item').first().attr('data-item')).toBe('item');
+            expect($('a[data-list], a[data-item]').length).toBe(0);
+            expect($link.attr('href')).toBe('https://example.com/example.csv');
+            for (const [attribute, value] of Object.entries(linkAttributes)) {
+                expect($link.attr(attribute)).toBe(value);
+                expect($(`[${attribute}]`).get()).toEqual($link.get());
+            }
+        });
+
+        it('keeps item and link attributes separate for a single-item ordered list', () => {
+            const $ = cheerio.load(
+                renderComponent('list', {
+                    element: 'ol',
+                    itemsList: [
+                        {
+                            text: 'Download CSV',
+                            url: '/example.csv',
+                            attributes: { 'data-item': 'item' },
+                            linkAttributes: { 'data-ga-event': 'file-download' },
+                        },
+                    ],
+                }),
+            );
+
+            expect($('p.ons-list__item').attr('data-item')).toBe('item');
+            expect($('[data-ga-event]').get()).toEqual($('a.ons-list__link').get());
+            expect($('a.ons-list__link').attr('data-ga-event')).toBe('file-download');
+        });
+
+        it.each([
+            ['unlinked', { text: 'Unlinked item' }],
+            ['current', { text: 'Current item', url: '/current', current: true }],
+        ])('does not render linkAttributes for a %s item', (_, item) => {
+            const $ = cheerio.load(
+                renderComponent('list', {
+                    itemsList: [
+                        {
+                            ...item,
+                            linkAttributes: { 'data-ga-event': 'file-download' },
+                        },
+                        {
+                            text: 'Another link',
+                            url: '/another-link',
+                        },
+                    ],
+                }),
+            );
+
+            expect($('.ons-list__item').first().find('a').length).toBe(0);
+            expect($('[data-ga-event]').length).toBe(0);
+            expect($('a').attr('href')).toBe('/another-link');
+        });
+    });
+
     describe('prefix', () => {
         it('renders item `prefix` content', () => {
             const $ = cheerio.load(
