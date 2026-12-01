@@ -58,9 +58,6 @@ $breadcrumb-chevron-height: 0.65rem;
     &__items {
         margin: 0;
         padding: 0;
-        // Flex + wrap keeps crumbs on one flow and avoids a visual regression when labels wrap.
-        display: flex;
-        flex-wrap: wrap;
     }
 
     &__item {
@@ -97,10 +94,12 @@ $breadcrumb-chevron-height: 0.65rem;
 
         @include mq(s) {
             // Big screen
+            &:not(:only-child) {
+                display: inline;
+            }
+
             &:not(:nth-last-child(1)) {
                 // not last child
-                display: inline-block;
-
                 // Reserve space on the final text fragment and pull the chevron into it.
                 .ons-breadcrumbs__link {
                     padding-right: $breadcrumb-chevron-height + 0.5rem;

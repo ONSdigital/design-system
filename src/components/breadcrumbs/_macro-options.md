@@ -1,3 +1,5 @@
+Breadcrumb labels wrap naturally at word boundaries, with following links continuing on the same line where space allows. Below 500px, only the last breadcrumb is shown as a back link.
+
 | Name      | Type                     | Required | Description                                                                                                                                                                                                                                           |
 | --------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | classes   | string                   | false    | Custom classes to add to the breadcrumbs `nav` element                                                                                                                                                                                                |

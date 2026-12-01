@@ -6,6 +6,116 @@ const LONG_LABEL = 'standardised-illness-ratios-national-statistics-socio-econom
 describe('layout: breadcrumbs', () => {
     test.each([
         {
+            name: 'final link',
+            html: renderTemplate('{% include "components/breadcrumbs/example-breadcrumbs-long-labels.njk" %}'),
+            previous: '#breadcrumb-3',
+            next: '#breadcrumb-4',
+        },
+        {
+            name: 'intermediate link',
+            html: renderComponent('breadcrumbs', {
+                itemsList: [
+                    { url: '/', text: 'Home' },
+                    { url: '/section', text: LONG_LABEL },
+                    { url: '/section/parent', text: LONG_LABEL },
+                    { url: '/section/parent/child', text: 'Child' },
+                ],
+            }),
+            previous: '#breadcrumb-2',
+            next: '#breadcrumb-3',
+        },
+    ])('uses the space after a wrapped label for the $name', async ({ html, previous, next }) => {
+        await setViewport(page, { width: 620, height: 344 });
+        await setTestPage('/test', `<div style="padding: 2rem">${html}</div>`);
+
+        const layout = await page.evaluate(
+            ({ previous, next }) => {
+                const previousItem = document.querySelector(previous);
+                const previousText = previousItem.querySelector('a').firstChild;
+                const nextText = document.querySelector(`${next} a`).firstChild;
+                const range = document.createRange();
+                range.selectNodeContents(previousText);
+                const previousLines = Array.from(range.getClientRects());
+                const previousLastLine = previousLines[previousLines.length - 1];
+                range.setStart(nextText, 0);
+                range.setEnd(nextText, nextText.textContent.search(/[- ]/));
+                const nextFirstWord = range.getBoundingClientRect();
+                return {
+                    previousFirstTop: previousLines[0].top,
+                    previousLastTop: previousLastLine.top,
+                    iconRight: previousItem.querySelector('.ons-icon').getBoundingClientRect().right,
+                    nextTop: nextFirstWord.top,
+                    nextLeft: nextFirstWord.left,
+                    nextWordWidth: nextFirstWord.width,
+                    listRight: previousItem.parentElement.getBoundingClientRect().right,
+                };
+            },
+            { previous, next },
+        );
+
+        expect(layout.previousLastTop).toBeGreaterThan(layout.previousFirstTop);
+        expect(layout.listRight - layout.iconRight).toBeGreaterThan(layout.nextWordWidth);
+        expect(layout.nextTop).toBe(layout.previousLastTop);
+        expect(layout.nextLeft).toBeGreaterThan(layout.iconRight);
+    });
+
+    test.each([
+        { width: 120, firstWordFits: true },
+        { width: 90, firstWordFits: false },
+    ])('wraps at word boundaries according to available space: $width px', async ({ width, firstWordFits }) => {
+        await setViewport(page, { width: 620, height: 344 });
+        await setTestPage(
+            '/test',
+            renderComponent('breadcrumbs', {
+                itemsList: [
+                    { url: '/', text: 'Home' },
+                    { url: '/census', text: 'Census 2021' },
+                ],
+            }),
+        );
+        const layout = await page.$eval(
+            '.ons-breadcrumbs__items',
+            (list, width) => {
+                list.style.width = `${width}px`;
+                const firstText = list.querySelector('#breadcrumb-1 a').firstChild;
+                const lastText = list.querySelector('#breadcrumb-2 a').firstChild;
+                const range = document.createRange();
+                range.selectNodeContents(firstText);
+                const firstRect = range.getBoundingClientRect();
+                range.setStart(lastText, 0);
+                range.setEnd(lastText, 'Census'.length);
+                const censusRect = range.getBoundingClientRect();
+                range.setStart(lastText, 'Census '.length);
+                range.setEnd(lastText, lastText.length);
+                const yearRect = range.getBoundingClientRect();
+                return {
+                    firstTop: firstRect.top,
+                    iconRight: list.querySelector('#breadcrumb-1 .ons-icon').getBoundingClientRect().right,
+                    censusTop: censusRect.top,
+                    censusWidth: censusRect.width,
+                    censusRight: censusRect.right,
+                    yearTop: yearRect.top,
+                    yearRight: yearRect.right,
+                    listRight: list.getBoundingClientRect().right,
+                };
+            },
+            width,
+        );
+
+        expect(layout.listRight - layout.iconRight > layout.censusWidth).toBe(firstWordFits);
+        if (firstWordFits) {
+            expect(layout.censusTop).toBe(layout.firstTop);
+            expect(layout.yearTop).toBeGreaterThan(layout.censusTop);
+        } else {
+            expect(layout.censusTop).toBeGreaterThan(layout.firstTop);
+            expect(layout.yearTop).toBe(layout.censusTop);
+        }
+        expect(layout.censusRight).toBeLessThanOrEqual(layout.listRight);
+        expect(layout.yearRight).toBeLessThanOrEqual(layout.listRight);
+    });
+
+    test.each([
+        {
             name: 'long-label example',
             html: renderTemplate('{% include "components/breadcrumbs/example-breadcrumbs-long-labels.njk" %}'),
             selector: '#breadcrumb-3',
@@ -67,20 +177,24 @@ describe('layout: breadcrumbs', () => {
         }
     });
 
-    test('preserves the mobile back link when its text wraps', async () => {
-        await setViewport(page, { width: 320, height: 568 });
+    test.each([
+        { width: 320, single: false },
+        { width: 499, single: false },
+        { width: 320, single: true },
+        { width: 620, single: true },
+    ])('preserves the wrapped back link at $width px (single item: $single)', async ({ width, single }) => {
+        await setViewport(page, { width, height: 568 });
         await setTestPage(
             '/test',
             renderComponent('breadcrumbs', {
-                itemsList: [
-                    { url: '/', text: 'Home' },
-                    { url: '/section', text: LONG_LABEL },
-                ],
+                itemsList: [...(single ? [] : [{ url: '/', text: 'Home' }]), { url: '/section', text: LONG_LABEL }],
             }),
         );
 
-        expect(await page.$eval('#breadcrumb-1', (item) => getComputedStyle(item).display)).toBe('none');
-        const layout = await page.$eval('#breadcrumb-2', (item) => {
+        if (!single) {
+            expect(await page.$eval('#breadcrumb-1', (item) => getComputedStyle(item).display)).toBe('none');
+        }
+        const layout = await page.$eval('.ons-breadcrumbs__item:last-child', (item) => {
             const linkRect = item.querySelector('a').getBoundingClientRect();
             const iconRect = item.querySelector('.ons-icon').getBoundingClientRect();
             return {
