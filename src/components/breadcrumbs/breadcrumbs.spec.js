@@ -4,6 +4,32 @@ import { renderComponent, renderTemplate, setTestPage } from '../../tests/helper
 const LONG_LABEL = 'standardised-illness-ratios-national-statistics-socio-economic-classification-ew';
 
 describe('layout: breadcrumbs', () => {
+    test('preserves chevron spacing between short breadcrumb links', async () => {
+        await setViewport(page, { width: 768, height: 568 });
+        await setTestPage(
+            '/test',
+            renderComponent('breadcrumbs', {
+                itemsList: [
+                    { url: '/', text: 'Home' },
+                    { url: '/components', text: 'Components' },
+                    { url: '/components/example', text: 'Example' },
+                ],
+            }),
+        );
+        const gaps = await page.$$eval('.ons-breadcrumbs__item:not(:last-child)', (items) =>
+            items.map((item) => {
+                const icon = item.querySelector('.ons-icon');
+                return {
+                    actual: item.nextElementSibling.querySelector('a').getBoundingClientRect().left - icon.getBoundingClientRect().right,
+                    expected: parseFloat(getComputedStyle(icon).marginRight),
+                };
+            }),
+        );
+        for (const gap of gaps) {
+            expect(gap.actual).toBeCloseTo(gap.expected, 1);
+        }
+    });
+
     test.each([
         {
             name: 'final link',
@@ -182,12 +208,14 @@ describe('layout: breadcrumbs', () => {
         { width: 499, single: false },
         { width: 320, single: true },
         { width: 620, single: true },
-    ])('preserves the wrapped back link at $width px (single item: $single)', async ({ width, single }) => {
+        { width: 320, single: false, text: 'Components' },
+        { width: 620, single: true, text: 'Home' },
+    ])('preserves the back link at $width px (single item: $single)', async ({ width, single, text = LONG_LABEL }) => {
         await setViewport(page, { width, height: 568 });
         await setTestPage(
             '/test',
             renderComponent('breadcrumbs', {
-                itemsList: [...(single ? [] : [{ url: '/', text: 'Home' }]), { url: '/section', text: LONG_LABEL }],
+                itemsList: [...(single ? [] : [{ url: '/', text: 'Home' }]), { url: '/section', text }],
             }),
         );
 
@@ -203,6 +231,10 @@ describe('layout: breadcrumbs', () => {
                 linkLeft: linkRect.left,
                 itemRight: item.getBoundingClientRect().right,
                 listRight: item.parentElement.getBoundingClientRect().right,
+                itemTop: item.getBoundingClientRect().top,
+                listTop: item.parentElement.getBoundingClientRect().top,
+                itemHeight: item.getBoundingClientRect().height,
+                listHeight: item.parentElement.getBoundingClientRect().height,
                 transform: getComputedStyle(item.querySelector('.ons-icon')).transform,
             };
         });
@@ -210,6 +242,8 @@ describe('layout: breadcrumbs', () => {
         expect(layout.iconWidth).toBeGreaterThan(0);
         expect(layout.iconRight).toBeLessThanOrEqual(layout.linkLeft);
         expect(layout.itemRight).toBeLessThanOrEqual(layout.listRight);
+        expect(layout.itemTop).toBe(layout.listTop);
+        expect(layout.itemHeight).toBe(layout.listHeight);
         expect(layout.transform).toBe('matrix(-1, 0, 0, -1, 0, 0)');
     });
 });

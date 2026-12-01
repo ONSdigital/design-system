@@ -82,6 +82,8 @@ $breadcrumb-chevron-height: 0.65rem;
             align-items: center;
             flex-direction: row-reverse;
             position: relative;
+            // Avoid baseline space around the inline-flex back link.
+            vertical-align: top;
 
             .ons-icon {
                 margin-left: -0.13rem;
