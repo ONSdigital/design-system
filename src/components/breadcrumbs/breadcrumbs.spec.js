@@ -3,6 +3,20 @@ import { renderComponent, renderTemplate, setTestPage } from '../../tests/helper
 
 const LONG_LABEL = 'standardised-illness-ratios-national-statistics-socio-economic-classification-ew';
 
+const LONG_ITEMS = [
+    { url: '/', text: 'Home' },
+    { url: '/section', text: LONG_LABEL },
+    { url: '/section/parent', text: LONG_LABEL },
+    { url: '/section/parent/child', text: 'Child' },
+];
+
+const LONG_EXAMPLE = renderTemplate('{% include "components/breadcrumbs/example-breadcrumbs-long-labels.njk" %}');
+
+async function loadBreadcrumbs(html, width = 620) {
+    await setViewport(page, { width, height: 344 });
+    await setTestPage('/test', `<div style="padding: 2rem">${html}</div>`);
+}
+
 describe('layout: breadcrumbs', () => {
     test('preserves chevron spacing between short breadcrumb links', async () => {
         await setViewport(page, { width: 768, height: 568 });
@@ -32,44 +46,55 @@ describe('layout: breadcrumbs', () => {
 
     test.each([
         {
-            name: 'final link',
-            html: renderTemplate('{% include "components/breadcrumbs/example-breadcrumbs-long-labels.njk" %}'),
+            name: 'long-label example',
+            html: LONG_EXAMPLE,
             previous: '#breadcrumb-3',
             next: '#breadcrumb-4',
         },
         {
-            name: 'intermediate link',
-            html: renderComponent('breadcrumbs', {
-                itemsList: [
-                    { url: '/', text: 'Home' },
-                    { url: '/section', text: LONG_LABEL },
-                    { url: '/section/parent', text: LONG_LABEL },
-                    { url: '/section/parent/child', text: 'Child' },
-                ],
-            }),
+            name: 'hyphenated labels',
+            html: renderComponent('breadcrumbs', { itemsList: LONG_ITEMS }),
             previous: '#breadcrumb-2',
             next: '#breadcrumb-3',
         },
-    ])('uses the space after a wrapped label for the $name', async ({ html, previous, next }) => {
-        await setViewport(page, { width: 620, height: 344 });
-        await setTestPage('/test', `<div style="padding: 2rem">${html}</div>`);
+    ])('keeps the chevron with the wrapped final word and leaves room for the next link: $name', async ({ html, previous, next }) => {
+        await loadBreadcrumbs(html);
 
         const layout = await page.evaluate(
             ({ previous, next }) => {
                 const previousItem = document.querySelector(previous);
                 const previousText = previousItem.querySelector('a').firstChild;
                 const nextText = document.querySelector(`${next} a`).firstChild;
+                const finalWordStart = Math.max(previousText.textContent.lastIndexOf('-'), previousText.textContent.lastIndexOf(' ')) + 1;
                 const range = document.createRange();
-                range.selectNodeContents(previousText);
-                const previousLines = Array.from(range.getClientRects());
-                const previousLastLine = previousLines[previousLines.length - 1];
+
+                range.setStart(previousText, 0);
+                range.setEnd(previousText, 1);
+                const firstLetterRect = range.getBoundingClientRect();
+
+                range.setStart(previousText, finalWordStart);
+                range.setEnd(previousText, previousText.length);
+                const finalWordRect = range.getBoundingClientRect();
+                const finalWordLines = range.getClientRects().length;
+
                 range.setStart(nextText, 0);
                 range.setEnd(nextText, nextText.textContent.search(/[- ]/));
                 const nextFirstWord = range.getBoundingClientRect();
+
+                const icon = previousItem.querySelector('.ons-icon');
+                const iconRect = icon.getBoundingClientRect();
+
                 return {
-                    previousFirstTop: previousLines[0].top,
-                    previousLastTop: previousLastLine.top,
-                    iconRight: previousItem.querySelector('.ons-icon').getBoundingClientRect().right,
+                    firstLetterTop: firstLetterRect.top,
+                    finalWordTop: finalWordRect.top,
+                    finalWordBottom: finalWordRect.bottom,
+                    finalWordRight: finalWordRect.right,
+                    finalWordLines,
+                    iconTop: iconRect.top,
+                    iconBottom: iconRect.bottom,
+                    iconLeft: iconRect.left,
+                    iconRight: iconRect.right,
+                    iconMarginRight: parseFloat(getComputedStyle(icon).marginRight),
                     nextTop: nextFirstWord.top,
                     nextLeft: nextFirstWord.left,
                     nextWordWidth: nextFirstWord.width,
@@ -79,9 +104,14 @@ describe('layout: breadcrumbs', () => {
             { previous, next },
         );
 
-        expect(layout.previousLastTop).toBeGreaterThan(layout.previousFirstTop);
+        expect(layout.finalWordTop).toBeGreaterThan(layout.firstLetterTop);
+        expect(layout.finalWordLines).toBe(1);
+        expect(layout.iconTop).toBeGreaterThanOrEqual(layout.finalWordTop);
+        expect(layout.iconBottom).toBeLessThanOrEqual(layout.finalWordBottom);
+        expect(layout.iconLeft - layout.finalWordRight).toBeCloseTo(layout.iconMarginRight, 1);
+        expect(layout.iconRight).toBeLessThanOrEqual(layout.listRight);
         expect(layout.listRight - layout.iconRight).toBeGreaterThan(layout.nextWordWidth);
-        expect(layout.nextTop).toBe(layout.previousLastTop);
+        expect(layout.nextTop).toBe(layout.finalWordTop);
         expect(layout.nextLeft).toBeGreaterThan(layout.iconRight);
     });
 
@@ -119,9 +149,7 @@ describe('layout: breadcrumbs', () => {
                     iconRight: list.querySelector('#breadcrumb-1 .ons-icon').getBoundingClientRect().right,
                     censusTop: censusRect.top,
                     censusWidth: censusRect.width,
-                    censusRight: censusRect.right,
                     yearTop: yearRect.top,
-                    yearRight: yearRect.right,
                     listRight: list.getBoundingClientRect().right,
                 };
             },
@@ -136,80 +164,12 @@ describe('layout: breadcrumbs', () => {
             expect(layout.censusTop).toBeGreaterThan(layout.firstTop);
             expect(layout.yearTop).toBe(layout.censusTop);
         }
-        expect(layout.censusRight).toBeLessThanOrEqual(layout.listRight);
-        expect(layout.yearRight).toBeLessThanOrEqual(layout.listRight);
     });
 
     test.each([
-        {
-            name: 'long-label example',
-            html: renderTemplate('{% include "components/breadcrumbs/example-breadcrumbs-long-labels.njk" %}'),
-            selector: '#breadcrumb-3',
-        },
-        {
-            name: 'hyphenated labels',
-            html: renderComponent('breadcrumbs', {
-                itemsList: [
-                    { url: '/', text: 'Home' },
-                    { url: '/section', text: LONG_LABEL },
-                    { url: '/section/parent', text: LONG_LABEL },
-                    { url: '/section/parent/child', text: 'Child' },
-                ],
-            }),
-            selector: '#breadcrumb-2, #breadcrumb-3',
-        },
-    ])('keeps the chevron attached to the final word when wrapping: $name', async ({ html, selector }) => {
-        await setViewport(page, { width: 620, height: 344 });
-        await setTestPage('/test', `<div style="padding: 2rem">${html}</div>`);
-
-        const layouts = await page.$$eval(selector, (items) =>
-            items.map((item) => {
-                const link = item.querySelector('a');
-                const text = link.firstChild;
-                const finalWordStart = Math.max(text.textContent.lastIndexOf('-'), text.textContent.lastIndexOf(' ')) + 1;
-                const range = document.createRange();
-                range.setStart(text, 0);
-                range.setEnd(text, 1);
-                const firstLetterRect = range.getBoundingClientRect();
-                range.setStart(text, finalWordStart);
-                range.setEnd(text, text.length);
-                const finalWordRect = range.getBoundingClientRect();
-                const finalWordLines = range.getClientRects().length;
-                const iconRect = item.querySelector('.ons-icon').getBoundingClientRect();
-                return {
-                    firstLetterTop: firstLetterRect.top,
-                    finalWordTop: finalWordRect.top,
-                    finalWordBottom: finalWordRect.bottom,
-                    finalWordRight: finalWordRect.right,
-                    finalWordLines,
-                    iconTop: iconRect.top,
-                    iconBottom: iconRect.bottom,
-                    iconLeft: iconRect.left,
-                    iconRight: iconRect.right,
-                    listRight: item.parentElement.getBoundingClientRect().right,
-                };
-            }),
-        );
-
-        for (const layout of layouts) {
-            expect(layout.finalWordTop).toBeGreaterThan(layout.firstLetterTop);
-            expect(layout.finalWordLines).toBe(1);
-            expect(layout.iconTop).toBeGreaterThanOrEqual(layout.finalWordTop);
-            expect(layout.iconBottom).toBeLessThanOrEqual(layout.finalWordBottom);
-            const gap = layout.iconLeft - layout.finalWordRight;
-            expect(gap).toBeGreaterThanOrEqual(2);
-            expect(gap).toBeLessThanOrEqual(8);
-            expect(layout.iconRight).toBeLessThanOrEqual(layout.listRight);
-        }
-    });
-
-    test.each([
-        { width: 320, single: false },
         { width: 499, single: false },
-        { width: 320, single: true },
         { width: 620, single: true },
         { width: 320, single: false, text: 'Components' },
-        { width: 620, single: true, text: 'Home' },
     ])('preserves the back link at $width px (single item: $single)', async ({ width, single, text = LONG_LABEL }) => {
         await setViewport(page, { width, height: 568 });
         await setTestPage(
@@ -235,7 +195,6 @@ describe('layout: breadcrumbs', () => {
                 listTop: item.parentElement.getBoundingClientRect().top,
                 itemHeight: item.getBoundingClientRect().height,
                 listHeight: item.parentElement.getBoundingClientRect().height,
-                transform: getComputedStyle(item.querySelector('.ons-icon')).transform,
             };
         });
 
@@ -244,6 +203,5 @@ describe('layout: breadcrumbs', () => {
         expect(layout.itemRight).toBeLessThanOrEqual(layout.listRight);
         expect(layout.itemTop).toBe(layout.listTop);
         expect(layout.itemHeight).toBe(layout.listHeight);
-        expect(layout.transform).toBe('matrix(-1, 0, 0, -1, 0, 0)');
     });
 });

@@ -81,7 +81,6 @@ $breadcrumb-chevron-height: 0.65rem;
             display: inline-flex;
             align-items: center;
             flex-direction: row-reverse;
-            position: relative;
             // Avoid baseline space around the inline-flex back link.
             vertical-align: top;
 
@@ -114,13 +113,12 @@ $breadcrumb-chevron-height: 0.65rem;
 
             &:nth-last-child(1) {
                 // Last child
-                direction: ltr;
                 .ons-icon {
                     display: none;
                 }
             }
 
-            &:first-child {
+            &:only-child {
                 .ons-icon {
                     display: inline-block;
                     vertical-align: middle;
