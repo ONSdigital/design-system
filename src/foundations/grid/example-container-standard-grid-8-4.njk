@@ -1,0 +1,19 @@
+---
+layout: layouts/example
+---
+
+{% from "foundations/grid/grid.njk" import dsExampleGrid %}
+
+{{
+    dsExampleGrid({
+        'container': true,
+        "itemsList": [
+            {
+                'col': 8
+            },
+            {
+                'col': 4
+            }
+        ]
+    })
+}}

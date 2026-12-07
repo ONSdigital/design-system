@@ -36,6 +36,33 @@ describe('FOR: Macro: Header', () => {
         });
     });
 
+    describe('GIVEN: Params: useDivForRootElement', () => {
+        describe('WHEN: useDivForRootElement is not set', () => {
+            const $ = cheerio.load(
+                renderComponent('header', {
+                    ...EXAMPLE_HEADER_BASIC,
+                }),
+            );
+            test('THEN: renders the root element as a header tag', () => {
+                expect($('header.ons-header').length).toBe(1);
+            });
+        });
+        describe('WHEN: useDivForRootElement is set to true', () => {
+            const $ = cheerio.load(
+                renderComponent('header', {
+                    ...EXAMPLE_HEADER_BASIC,
+                    useDivForRootElement: true,
+                }),
+            );
+            test('THEN: renders the root element as a div tag', () => {
+                expect($('div.ons-header').length).toBe(1);
+            });
+            test('THEN: does not render a header tag as the root element', () => {
+                expect($('header.ons-header').length).toBe(0);
+            });
+        });
+    });
+
     describe('Accessibility: search heading', () => {
         test('THEN: axe passes when search heading is present (params.search.links.heading)', async () => {
             const params = {
@@ -271,6 +298,40 @@ describe('FOR: Macro: Header', () => {
                 expect(iconsSpy.occurrences[0].altText).toBe('Office for National Statistics logo');
             });
         });
+        describe('WHEN: mastheadLogoAltText is not provided and Welsh is the current language', () => {
+            const faker = templateFaker();
+            const iconsSpy = faker.spy('icon');
+            faker.renderComponent('header', {
+                ...EXAMPLE_HEADER_BASIC,
+                mastheadLogoAltText: undefined,
+                language: {
+                    languages: [
+                        { url: '#0', isoCode: 'en', text: 'English', current: false },
+                        { url: '#0', isoCode: 'cy', text: 'Cymraeg', current: true },
+                    ],
+                },
+            });
+            test('THEN: renders logo with Welsh default alt text', () => {
+                expect(iconsSpy.occurrences[0].altText).toBe('Logo Swyddfa Ystadegau Gwladol');
+            });
+        });
+        describe('WHEN: mastheadLogoAltText is provided and Welsh is the current language', () => {
+            const faker = templateFaker();
+            const iconsSpy = faker.spy('icon');
+            faker.renderComponent('header', {
+                ...EXAMPLE_HEADER_BASIC,
+                mastheadLogoAltText: 'Custom alt text for logo',
+                language: {
+                    languages: [
+                        { url: '#0', isoCode: 'en', text: 'English', current: false },
+                        { url: '#0', isoCode: 'cy', text: 'Cymraeg', current: true },
+                    ],
+                },
+            });
+            test('THEN: renders logo with provided alt text', () => {
+                expect(iconsSpy.occurrences[0].altText).toBe('Custom alt text for logo');
+            });
+        });
     });
     describe('GIVEN: Params: multipleLogos', () => {
         describe('WHEN: image parameter is set to "ONS Logo"', () => {
@@ -424,8 +485,8 @@ describe('FOR: Macro: Header', () => {
             });
         });
     });
-    describe('GIVEN: Params: button: SignOutButton', () => {
-        describe('WHEN: no button parameters are provided', () => {
+    describe('GIVEN: Params: signoutButton: SignOutButton', () => {
+        describe('WHEN: no signoutButton parameters are provided', () => {
             const $ = cheerio.load(
                 renderComponent('header', {
                     ...EXAMPLE_HEADER_BASIC,
@@ -436,8 +497,8 @@ describe('FOR: Macro: Header', () => {
                 expect($(titleGridDiv).hasClass('ons-grid--gutterless')).toBe(true);
             });
         });
-        describe('WHEN: signOutButton parameters are provided', () => {
-            const button = {
+        describe('WHEN: signoutButton parameters are provided', () => {
+            const signoutButton = {
                 text: 'Save and sign out',
                 name: 'button-name',
                 attributes: {
@@ -449,7 +510,7 @@ describe('FOR: Macro: Header', () => {
             const $ = cheerio.load(
                 renderComponent('header', {
                     ...EXAMPLE_HEADER_BASIC,
-                    button,
+                    signoutButton,
                 }),
             );
 
@@ -457,7 +518,7 @@ describe('FOR: Macro: Header', () => {
             const buttonSpy = faker.spy('button', { suppressOutput: true });
             faker.renderComponent('header', {
                 ...EXAMPLE_HEADER_BASIC,
-                button,
+                signoutButton,
             });
             test('THEN: renders button with provided parameters', () => {
                 expect(buttonSpy.occurrences).toContainEqual({
@@ -476,6 +537,60 @@ describe('FOR: Macro: Header', () => {
             test('THEN: renders title grid without gutterless class', () => {
                 const titleGridDiv = $('.ons-header__main .ons-container .ons-grid');
                 expect($(titleGridDiv).hasClass('ons-grid--gutterless')).toBe(false);
+            });
+        });
+        describe('WHEN: legacy button parameters are provided', () => {
+            const button = {
+                text: 'Save and sign out',
+                name: 'button-name',
+                attributes: {
+                    a: 'b',
+                },
+                url: '#0',
+            };
+
+            const faker = templateFaker();
+            const buttonSpy = faker.spy('button', { suppressOutput: true });
+            faker.renderComponent('header', {
+                ...EXAMPLE_HEADER_BASIC,
+                button,
+            });
+            test('THEN: renders button using the legacy button alias', () => {
+                expect(buttonSpy.occurrences).toContainEqual({
+                    text: 'Save and sign out',
+                    classes: 'ons-u-d-no@2xs@m',
+                    variants: 'ghost',
+                    name: 'button-name',
+                    attributes: {
+                        a: 'b',
+                    },
+                    url: '#0',
+                    iconType: 'exit',
+                    iconPosition: 'after',
+                });
+            });
+        });
+        describe('WHEN: both signoutButton and legacy button are provided', () => {
+            const faker = templateFaker();
+            const buttonSpy = faker.spy('button', { suppressOutput: true });
+            faker.renderComponent('header', {
+                ...EXAMPLE_HEADER_BASIC,
+                signoutButton: {
+                    text: 'Preferred sign out',
+                    url: '#preferred',
+                },
+                button: {
+                    text: 'Legacy sign out',
+                    url: '#legacy',
+                },
+            });
+            test('THEN: prefers signoutButton over the legacy button alias', () => {
+                expect(buttonSpy.occurrences).toContainEqual(
+                    expect.objectContaining({
+                        text: 'Preferred sign out',
+                        url: '#preferred',
+                    }),
+                );
             });
         });
     });

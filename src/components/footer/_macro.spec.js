@@ -545,7 +545,7 @@ describe('macro: footer', () => {
 
     describe('save and sign out button', () => {
         const params = {
-            button: {
+            signoutButton: {
                 id: 'save-and-sign-out',
                 classes: 'extra-class',
                 text: 'Save changes and sign out',
@@ -570,8 +570,55 @@ describe('macro: footer', () => {
 
             expect(buttonSpy.occurrences).toContainEqual(
                 expect.objectContaining({
-                    ...params.button,
+                    ...params.signoutButton,
                     variants: 'ghost',
+                }),
+            );
+        });
+
+        it('renders using the legacy button alias', () => {
+            const faker = templateFaker();
+            const buttonSpy = faker.spy('button');
+            const legacyParams = {
+                button: {
+                    id: 'save-and-sign-out',
+                    classes: 'extra-class',
+                    text: 'Save changes and sign out',
+                    name: 'button-name',
+                    attributes: { a: 42 },
+                    url: 'https://example.com/',
+                },
+            };
+
+            faker.renderComponent('footer', legacyParams);
+
+            expect(buttonSpy.occurrences).toContainEqual(
+                expect.objectContaining({
+                    ...legacyParams.button,
+                    variants: 'ghost',
+                }),
+            );
+        });
+
+        it('prefers signoutButton over the legacy button alias', () => {
+            const faker = templateFaker();
+            const buttonSpy = faker.spy('button');
+
+            faker.renderComponent('footer', {
+                signoutButton: {
+                    text: 'Preferred sign out',
+                    url: 'https://example.com/preferred',
+                },
+                button: {
+                    text: 'Legacy sign out',
+                    url: 'https://example.com/legacy',
+                },
+            });
+
+            expect(buttonSpy.occurrences).toContainEqual(
+                expect.objectContaining({
+                    text: 'Preferred sign out',
+                    url: 'https://example.com/preferred',
                 }),
             );
         });
@@ -629,6 +676,28 @@ describe('macro: footer', () => {
             const $ = cheerio.load(renderComponent('footer', params));
 
             expect($('.ons-footer__crest').length).toBe(1);
+        });
+
+        it('renders crest icon with English alt text by default', () => {
+            const faker = templateFaker();
+            const iconsSpy = faker.spy('icon');
+
+            faker.renderComponent('footer', params);
+
+            expect(iconsSpy.occurrences).toContainEqual(
+                expect.objectContaining({ iconType: 'crest', altText: 'Royal coat of arms of the United Kingdom' }),
+            );
+        });
+
+        it('renders crest icon with Welsh alt text when `lang` is "cy"', () => {
+            const faker = templateFaker();
+            const iconsSpy = faker.spy('icon');
+
+            faker.renderComponent('footer', { ...params, lang: 'cy' });
+
+            expect(iconsSpy.occurrences).toContainEqual(
+                expect.objectContaining({ iconType: 'crest', altText: 'Arfbais Frenhinol y Deyrnas Unedig' }),
+            );
         });
     });
 });
