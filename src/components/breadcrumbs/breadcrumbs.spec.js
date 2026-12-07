@@ -18,6 +18,26 @@ async function loadBreadcrumbs(html, width = 620) {
 }
 
 describe('layout: breadcrumbs', () => {
+    test.each([16, 32])('leaves space for focus highlights between wrapped rows at a %i px root font size', async (fontSize) => {
+        await loadBreadcrumbs(LONG_EXAMPLE, 620 * (fontSize / 16));
+        await page.$eval('html', (html, fontSize) => (html.style.fontSize = `${fontSize}px`), fontSize);
+        await page.focus('#breadcrumb-3 a');
+
+        const rows = await page.$$eval('.ons-breadcrumbs__link', (links) => {
+            const rects = links.flatMap((link) => Array.from(link.getClientRects(), (rect) => ({ top: rect.top, bottom: rect.bottom })));
+            return rects
+                .filter((rect, index) => rects.findIndex((other) => other.top === rect.top) === index)
+                .sort((a, b) => a.top - b.top);
+        });
+
+        expect(await page.$eval('#breadcrumb-3 a', (link) => getComputedStyle(link).boxShadow)).not.toBe('none');
+        expect(rows.length).toBeGreaterThan(1);
+        for (let index = 1; index < rows.length; index++) {
+            // The shared focus highlight extends 4px below and 2px above each fragment.
+            expect(rows[index].top - rows[index - 1].bottom).toBeGreaterThan(6);
+        }
+    });
+
     test('preserves chevron spacing between short breadcrumb links', async () => {
         await setViewport(page, { width: 768, height: 568 });
         await setTestPage(
@@ -185,9 +205,15 @@ describe('layout: breadcrumbs', () => {
         const layout = await page.$eval('.ons-breadcrumbs__item:last-child', (item) => {
             const linkRect = item.querySelector('a').getBoundingClientRect();
             const iconRect = item.querySelector('.ons-icon').getBoundingClientRect();
+            const range = document.createRange();
+            range.setStart(item.querySelector('a').firstChild, 0);
+            range.setEnd(item.querySelector('a').firstChild, 1);
+            const firstLetterRect = range.getBoundingClientRect();
             return {
                 iconWidth: iconRect.width,
                 iconRight: iconRect.right,
+                iconCentre: (iconRect.top + iconRect.bottom) / 2,
+                firstLetterCentre: (firstLetterRect.top + firstLetterRect.bottom) / 2,
                 linkLeft: linkRect.left,
                 itemRight: item.getBoundingClientRect().right,
                 listRight: item.parentElement.getBoundingClientRect().right,
@@ -200,6 +226,7 @@ describe('layout: breadcrumbs', () => {
 
         expect(layout.iconWidth).toBeGreaterThan(0);
         expect(layout.iconRight).toBeLessThanOrEqual(layout.linkLeft);
+        expect(Math.abs(layout.iconCentre - layout.firstLetterCentre)).toBeLessThan(1);
         expect(layout.itemRight).toBeLessThanOrEqual(layout.listRight);
         expect(layout.itemTop).toBe(layout.listTop);
         expect(layout.itemHeight).toBe(layout.listHeight);
