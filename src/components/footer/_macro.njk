@@ -162,7 +162,8 @@
                             <div class="ons-footer__license ons-u-mb-l">
                                 {{-
                                     onsIcon({
-                                        "iconType": 'ogl'
+                                        "iconType": 'ogl',
+                                        "altText": 'Logo Drwydded Llywodraeth Leol' if lang == 'cy' else 'Open Government Licence logo'
                                     })
                                 -}}
                                 {% if params.oglLink.html %}
