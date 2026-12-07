@@ -18,6 +18,56 @@ async function loadBreadcrumbs(html, width = 620) {
 }
 
 describe('layout: breadcrumbs', () => {
+    test.each([
+        { width: 1920, single: false },
+        { width: 768, single: false },
+        { width: 375, single: false },
+        { width: 768, single: true },
+    ])('preserves single-line breadcrumb and hero positioning at $width px (single item: $single)', async ({ width, single }) => {
+        await loadBreadcrumbs(
+            renderComponent('breadcrumbs', {
+                variant: 'pale-blue',
+                itemsList: [...(single ? [] : [{ url: '/', text: 'Home' }]), { url: '/components', text: 'Components' }],
+            }) +
+                renderComponent('hero', {
+                    title: 'Design and build digital services for the ONS',
+                    text: 'Everything you need to make accessible, consistent digital products',
+                    button: { url: '#0', text: 'Get started' },
+                }),
+            width,
+        );
+
+        const measure = () =>
+            page.$eval('.ons-breadcrumbs', (nav) => {
+                const textTops = [...nav.querySelectorAll('a')]
+                    .filter((link) => link.getClientRects().length)
+                    .map((link) => {
+                        const range = document.createRange();
+                        range.selectNodeContents(link);
+                        return range.getBoundingClientRect().top;
+                    });
+                const iconTops = [...nav.querySelectorAll('.ons-icon')]
+                    .filter((icon) => icon.getClientRects().length)
+                    .map((icon) => icon.getBoundingClientRect().top);
+                const hero = document.querySelector('.ons-hero').getBoundingClientRect();
+                const title = document.querySelector('.ons-hero__title').getBoundingClientRect();
+                return [...textTops, ...iconTops, nav.getBoundingClientRect().height, hero.top, hero.bottom, title.top];
+            });
+
+        const actual = await measure();
+        await page.addStyleTag({
+            content: `
+                .ons-breadcrumbs__items { margin: 0; }
+                .ons-breadcrumbs__item { line-height: 1.25rem; }
+                .ons-breadcrumbs__item:last-child .ons-icon { top: 0.35em; }
+            `,
+        });
+        const original = await measure();
+
+        expect(actual).toHaveLength(original.length);
+        actual.forEach((position, index) => expect(position).toBeCloseTo(original[index], 2));
+    });
+
     test.each([16, 32])('leaves space for focus highlights between wrapped rows at a %i px root font size', async (fontSize) => {
         await loadBreadcrumbs(LONG_EXAMPLE, 620 * (fontSize / 16));
         await page.$eval('html', (html, fontSize) => (html.style.fontSize = `${fontSize}px`), fontSize);

@@ -1,5 +1,6 @@
 $breadcrumb-chevron-height: 0.65rem;
 $breadcrumb-line-height: 1.75rem;
+$breadcrumb-line-height-trim: 0.25rem;
 
 .ons-breadcrumbs-wrapper {
     position: relative;
@@ -57,7 +58,8 @@ $breadcrumb-line-height: 1.75rem;
     padding: 1rem 0 0;
 
     &__items {
-        margin: 0;
+        // Trim the added leading at the edges without reducing space between rows.
+        margin: -$breadcrumb-line-height-trim 0;
         padding: 0;
     }
 
@@ -91,7 +93,7 @@ $breadcrumb-line-height: 1.75rem;
                 transform: rotate(180deg);
                 align-self: start;
                 position: relative;
-                top: ($breadcrumb-line-height - $breadcrumb-chevron-height) * 0.5;
+                top: calc(0.35em + $breadcrumb-line-height-trim);
             }
         }
 
