@@ -1,4 +1,6 @@
 $breadcrumb-chevron-height: 0.65rem;
+$breadcrumb-line-height: 1.75rem;
+$breadcrumb-line-height-trim: 0.25rem;
 
 .ons-breadcrumbs-wrapper {
     position: relative;
@@ -56,14 +58,15 @@ $breadcrumb-chevron-height: 0.65rem;
     padding: 1rem 0 0;
 
     &__items {
-        margin: 0;
+        // Trim the added leading at the edges without reducing space between rows.
+        margin: -$breadcrumb-line-height-trim 0;
         padding: 0;
     }
 
     &__item {
         display: inline-block;
+        line-height: $breadcrumb-line-height;
         margin: 0;
-        white-space: nowrap; // Stop items from wrapping, break on chevron only
 
         &:not(:nth-last-child(1)) {
             // Small screen not last child
@@ -79,31 +82,47 @@ $breadcrumb-chevron-height: 0.65rem;
 
         &:nth-last-child(1) {
             // Small screen last child
-            direction: rtl;
+            display: inline-flex;
+            align-items: center;
+            flex-direction: row-reverse;
+            // Avoid baseline space around the inline-flex back link.
+            vertical-align: top;
+
             .ons-icon {
                 margin-left: -0.13rem;
                 transform: rotate(180deg);
+                align-self: start;
+                position: relative;
+                top: calc(0.35em + $breadcrumb-line-height-trim);
             }
         }
 
         @include mq(s) {
             // Big screen
+            &:not(:only-child) {
+                display: inline;
+            }
+
             &:not(:nth-last-child(1)) {
                 // not last child
-                display: inline-block;
+                // Reserve space on the final text fragment and pull the chevron into it.
+                .ons-breadcrumbs__link {
+                    padding-right: $breadcrumb-chevron-height + 0.5rem;
+                }
+
+                .ons-icon {
+                    margin-left: -($breadcrumb-chevron-height + 0.25rem);
+                }
             }
 
             &:nth-last-child(1) {
                 // Last child
-                direction: ltr;
                 .ons-icon {
                     display: none;
                 }
             }
 
-            &:first-child:nth-last-child(1) {
-                // First and last child
-                direction: rtl;
+            &:only-child {
                 .ons-icon {
                     display: inline-block;
                     vertical-align: middle;
