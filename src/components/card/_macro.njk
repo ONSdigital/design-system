@@ -3,19 +3,12 @@
     {% set openingHeadingTag = "<h" + headingLevel %}
     {% set closingHeadingTag = "</h" + headingLevel + ">" %}
     {% set placeholderSrcset = (params.image.placeholderUrl if params.image.placeholderUrl else "") + "/img/small/placeholder-card.png 1x, " + (params.image.placeholderUrl if params.image.placeholderUrl else "") + "/img/large/placeholder-card.png 2x" %}
-    {% set bottomAlignedFigure = params.variant == 'feature' and params.figureAlignment == 'bottom' and params.body.figure %}
     {% set cardClasses = 'ons-card' %}
     {% if params.variant == 'feature' %}
         {% set cardClasses = cardClasses + ' ons-card--feature ons-u-flex-grow' %}
         {% if params.title.url %}
             {% set cardClasses = cardClasses + ' ons-card--linked' %}
         {% endif %}
-    {% endif %}
-    {% if bottomAlignedFigure %}
-        {% set cardClasses = cardClasses + ' ons-card--figure-bottom' %}
-    {% endif %}
-    {% if params.rounded and params.variant == 'feature' and params.body.figure %}
-        {% set cardClasses = cardClasses + ' ons-card--rounded' %}
     {% endif %}
 
     <div class="{{ cardClasses }}">

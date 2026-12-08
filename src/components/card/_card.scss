@@ -8,13 +8,6 @@
         outline: 1px solid transparent;
     }
 
-    &--rounded {
-        &,
-        .ons-card__link::after {
-            border-radius: 8px;
-        }
-    }
-
     &__link {
         display: flex;
         flex-direction: column;
@@ -124,9 +117,18 @@
         }
     }
 
-    .ons-card--figure-bottom {
-        .ons-card__content {
+    &.ons-card-set--figure-bottom {
+        > .ons-grid__col > .ons-card--feature > .ons-card__content {
             align-self: end;
+        }
+    }
+
+    &.ons-card-set--rounded {
+        > .ons-grid__col > .ons-card--feature:has(> .ons-card__content) {
+            &,
+            > .ons-card__heading > .ons-card__link::after {
+                border-radius: 8px;
+            }
         }
     }
 

@@ -1,13 +1,25 @@
 import { setViewport } from '../../tests/helpers/puppeteer';
 import { gotoTestPath, renderComponent, setTestPage } from '../../tests/helpers/rendering';
-import { EXAMPLE_CARD_FEATURE_VARIANT, EXAMPLE_CARD_FULL_EXAMPLE } from './_test_examples';
+import { EXAMPLE_CARD, EXAMPLE_CARD_FEATURE_VARIANT, EXAMPLE_CARD_FULL_EXAMPLE } from './_test_examples';
+
+function renderHeadlineSet(cards, figureAlignment, rounded = false) {
+    const classes = [
+        'ons-grid',
+        'ons-grid-flex-gap',
+        'ons-card-set--headline-figures',
+        ...(figureAlignment === 'bottom' ? ['ons-card-set--figure-bottom'] : []),
+        ...(rounded ? ['ons-card-set--rounded'] : []),
+    ];
+
+    return `<div class="${classes.join(' ')}">
+        ${cards.map((card) => `<div class="ons-grid__col ons-grid__col--flex-col">${card}</div>`).join('')}
+    </div>`;
+}
 
 function renderCardSet(wide, figureAlignment, withList = true, rounded = false) {
     const cards = Array.from({ length: 5 }, (_, index) =>
         renderComponent('card', {
             ...EXAMPLE_CARD_FEATURE_VARIANT,
-            figureAlignment,
-            rounded,
             title: {
                 text: index === 1 ? 'A longer headline that wraps across multiple lines' : `Headline ${index + 1}`,
                 subtitle: 'England and Wales',
@@ -22,9 +34,7 @@ function renderCardSet(wide, figureAlignment, withList = true, rounded = false) 
     );
 
     return `<div class="ons-container${wide ? ' ons-container--wide' : ''}">
-        <div class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures">
-            ${cards.map((card) => `<div class="ons-grid__col ons-grid__col--flex-col">${card}</div>`).join('')}
-        </div>
+        ${renderHeadlineSet(cards, figureAlignment, rounded)}
     </div>`;
 }
 
@@ -263,9 +273,12 @@ describe('Headline figure cards', () => {
     });
 
     it.each([
+        [undefined, false, 'start', '0px'],
         [undefined, true, 'start', '8px'],
         ['bottom', false, 'end', '0px'],
-    ])('keeps alignment and rounding independent (%s, rounded: %s)', async (figureAlignment, rounded, alignment, radius) => {
+        ['bottom', true, 'end', '8px'],
+    ])('applies independent set-wide variants to every tile (%s, rounded: %s)', async (figureAlignment, rounded, alignment, radius) => {
+        await setViewport(page, { width: 1200, height: 1100 });
         await setTestPage('/test', renderCardSet(false, figureAlignment, true, rounded));
 
         expect(
@@ -276,6 +289,64 @@ describe('Headline figure cards', () => {
                 })),
             ),
         ).toEqual(Array(5).fill({ alignment, radius }));
+    });
+
+    it('ignores conflicting per-card settings and keeps separate sets independent', async () => {
+        const cards = [
+            renderComponent('card', { ...EXAMPLE_CARD_FEATURE_VARIANT, figureAlignment: 'bottom', rounded: true }),
+            renderComponent('card', { ...EXAMPLE_CARD_FEATURE_VARIANT, figureAlignment: 'top', rounded: false }),
+        ];
+        await setTestPage('/test', renderHeadlineSet(cards) + renderHeadlineSet(cards, 'bottom', true));
+
+        expect(
+            await page.$$eval('.ons-card-set--headline-figures', (sets) =>
+                sets.map((set) =>
+                    Array.from(set.querySelectorAll('.ons-card'), (card) => ({
+                        alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                        radius: getComputedStyle(card).borderRadius,
+                    })),
+                ),
+            ),
+        ).toEqual([Array(2).fill({ alignment: 'start', radius: '0px' }), Array(2).fill({ alignment: 'end', radius: '8px' })]);
+    });
+
+    it('does not pass the outer set variants into a nested headline set', async () => {
+        const card = renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT);
+        await setTestPage('/test', renderHeadlineSet([card], 'bottom', true));
+        await page.$eval(
+            '.ons-card__content',
+            (content, innerSet) => content.insertAdjacentHTML('beforeend', innerSet),
+            renderHeadlineSet([card]),
+        );
+
+        expect(
+            await page.$$eval('.ons-card', (cards) =>
+                cards.map((card) => ({
+                    alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                    radius: getComputedStyle(card).borderRadius,
+                })),
+            ),
+        ).toEqual([
+            { alignment: 'end', radius: '8px' },
+            { alignment: 'start', radius: '0px' },
+        ]);
+    });
+
+    it('does not round standard cards, feature cards without figures or standalone headline cards', async () => {
+        const unrelatedCards = [
+            renderComponent('card', EXAMPLE_CARD_FULL_EXAMPLE),
+            renderComponent('card', { ...EXAMPLE_CARD, variant: 'feature' }),
+        ];
+        await setTestPage(
+            '/test',
+            renderHeadlineSet(unrelatedCards, 'bottom', true) + renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT),
+        );
+
+        expect(await page.$$eval('.ons-card', (cards) => cards.map((card) => getComputedStyle(card).borderRadius))).toEqual([
+            '0px',
+            '0px',
+            '0px',
+        ]);
     });
 
     describe.each([false, true])('linked feature cards (rounded: %s)', (rounded) => {
@@ -388,14 +459,19 @@ describe('Headline figure cards', () => {
     it.each([false, true])('keeps secondary feature-card links independently clickable (rounded: %s)', async (rounded) => {
         await setTestPage(
             '/test',
-            renderComponent('card', {
-                ...EXAMPLE_CARD_FEATURE_VARIANT,
+            renderHeadlineSet(
+                [
+                    renderComponent('card', {
+                        ...EXAMPLE_CARD_FEATURE_VARIANT,
+                        body: {
+                            ...EXAMPLE_CARD_FEATURE_VARIANT.body,
+                            itemsList: [{ text: 'Secondary destination', url: '#secondary' }],
+                        },
+                    }),
+                ],
+                undefined,
                 rounded,
-                body: {
-                    ...EXAMPLE_CARD_FEATURE_VARIANT.body,
-                    itemsList: [{ text: 'Secondary destination', url: '#secondary' }],
-                },
-            }),
+            ),
         );
         await page.click('a[href="#secondary"]');
         await page.waitForFunction(() => window.location.hash === '#secondary');

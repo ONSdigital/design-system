@@ -1,13 +1,11 @@
 {% from "components/card/_macro.njk" import onsCard %}
 
 <div class="ons-container ons-container--wide">
-    <div class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures">
+    <div class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures ons-card-set--figure-bottom ons-card-set--rounded">
         <div class="ons-grid__col ons-grid__col--flex-col">
             {{
                 onsCard({
                     "variant": 'feature',
-                    "figureAlignment": 'bottom',
-                    "rounded": true,
                     "title": {
                         "id": 'card-set-1',
                         "text": 'Deaths registered annually',
@@ -27,8 +25,6 @@
             {{
                 onsCard({
                     "variant": 'feature',
-                    "figureAlignment": 'bottom',
-                    "rounded": true,
                     "title": {
                         "id": 'card-set-2',
                         "text": 'Number of households',
@@ -47,8 +43,6 @@
             {{
                 onsCard({
                     "variant": 'feature',
-                    "figureAlignment": 'bottom',
-                    "rounded": true,
                     "title": {
                         "id": 'card-set-3',
                         "text": 'Alcohol-specific deaths',

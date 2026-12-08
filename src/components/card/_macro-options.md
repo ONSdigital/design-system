@@ -1,11 +1,9 @@
-| Name            | Type                      | Required | Description                                                                                                                                                             |
-| --------------- | ------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| title           | `Object<Title>`           | true     | An object containing title attributes for [the card’s title](#title).                                                                                                   |
-| image           | `Object<Image>` or `true` | false    | An object containing path attributes for [the card’s image](#image). If value is `true` will show placeholder with root as `placeholderURL` base path                   |
-| body            | `Object<Body>`            | true     | An object containing body attributes for [the card’s body](#body).                                                                                                      |
-| variant         | string                    | false    | A single value to adjust the component using available variants: “feature”                                                                                              |
-| figureAlignment | string                    | false    | Set to `"bottom"` on feature cards with a headline figure to align the figure and supporting content together at the bottom of each card. Figure tops align by default. |
-| rounded         | boolean                   | false    | Set to `true` on feature cards with a headline figure to give the tile an 8px corner radius. Defaults to `false` (square corners). Independent of `figureAlignment`.    |
+| Name    | Type                      | Required | Description                                                                                                                                           |
+| ------- | ------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| title   | `Object<Title>`           | true     | An object containing title attributes for [the card’s title](#title).                                                                                 |
+| image   | `Object<Image>` or `true` | false    | An object containing path attributes for [the card’s image](#image). If value is `true` will show placeholder with root as `placeholderURL` base path |
+| body    | `Object<Body>`            | true     | An object containing body attributes for [the card’s body](#body).                                                                                    |
+| variant | string                    | false    | A single value to adjust the component using available variants: “feature”                                                                            |
 
 For feature cards with a headline figure, the macro adds the following wrappers automatically. Content providers do not need to add them:
 
@@ -16,15 +14,34 @@ These wrappers are not added to standard cards or feature cards without a headli
 
 The content group uses a grid gap of `0.5rem` (8px at the default font size) between its figure, supporting text and optional list in both alignments. The body paragraph has no margins.
 
-Add `ons-card-set--headline-figures` alongside the container's grid classes to enable headline figure alignment. No alignment parameter is needed for the default top alignment. The macro adds `ons-card--figure-bottom` to feature cards with a figure when `figureAlignment` is `"bottom"`; this selects bottom alignment for the content group within the headline figure card set.
+Add `ons-card-set--headline-figures` alongside the container's `ons-grid ons-grid-flex-gap` classes to enable headline figure alignment. The default is top alignment with square corners. Configure optional alignment and corner treatments once on this container, not on individual cards, to keep every headline tile in the set consistent.
+
+| Optional container classes                          | Treatment for every headline tile in the set |
+| --------------------------------------------------- | -------------------------------------------- |
+| None                                                | Top aligned, square corners                  |
+| `ons-card-set--figure-bottom`                       | Bottom aligned, square corners               |
+| `ons-card-set--rounded`                             | Top aligned, 8px corners                     |
+| `ons-card-set--figure-bottom ons-card-set--rounded` | Bottom aligned, 8px corners                  |
+
+For example, to apply both options:
+
+```html
+<div class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures ons-card-set--figure-bottom ons-card-set--rounded">
+    <!-- Grid columns containing onsCard output -->
+</div>
+```
+
+These modifiers affect only headline feature cards in the current set's grid columns. They do not change standard cards, feature cards without a headline figure, standalone cards or another nested set. Separate sets can use different treatments.
 
 The headline figure card set fills the available row with one, two or three cards. See [the default headline figures example](example-card-set-with-headline-figures.html) for short content with single-line figures, and [the long-content example](example-card-set-with-headline-figures-long-content.html) for wrapping headings, figures and supporting text. Both use the default top alignment. If an optional list is present, it stays with the supporting text and forms the bottom of the content group.
 
 Both examples use figures including [Census 2021 household figures](https://www.ons.gov.uk/peoplepopulationandcommunity/householdcharacteristics/homeinternetandsocialmediausage/bulletins/householdandresidentcharacteristicsenglandandwales/census2021) and [alcohol-specific deaths registered in 2023](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/bulletins/alcoholrelateddeathsintheunitedkingdom/registeredin2023). The long-content example shows how supporting text moves down beneath a wrapping figure while figure tops remain aligned.
 
-Bottom alignment is available by setting `figureAlignment` to `"bottom"` on every card in a set. See [the bottom-aligned, rounded headline figures example](example-card-set-with-headline-figures-bottom-aligned-rounded.html), which also sets `rounded` to `true` on each card.
+See [the bottom-aligned, rounded headline figures example](example-card-set-with-headline-figures-bottom-aligned-rounded.html), which applies both optional classes to the set container.
 
-Rounded corners are optional and independent of alignment: set `rounded` to `true` for an 8px tile corner radius with either alignment, or omit it to keep square corners. This option applies only to feature cards with a headline figure; standard cards and feature cards without a figure are unchanged. It does not add a visible border or change the system-wide corner treatment. Linked rounded tiles retain the rounded edge in hover, focus and active states.
+Rounded corners are optional and independent of alignment. They do not add a visible border or change the system-wide corner treatment. Linked rounded tiles retain the rounded edge in hover, focus and active states.
+
+The previous per-card `figureAlignment` and `rounded` parameters are no longer supported. Remove these parameters from each `onsCard` call and apply the corresponding container classes once per set instead. The former per-card `ons-card--figure-bottom` and `ons-card--rounded` classes no longer apply either treatment.
 
 Headline figure card sets use the container's responsive grid gutters for both horizontal and vertical spacing, including between wrapped rows and the wider gutters in wide containers. On mobile, where the horizontal gutter is zero, stacked cards retain a `1rem` vertical gap.
 
