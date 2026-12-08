@@ -13,6 +13,12 @@
         display: block;
     }
 
+    &__text {
+        @include reading-width;
+
+        display: block;
+    }
+
     &--with-description {
         margin-bottom: 0;
         padding-bottom: 0;
