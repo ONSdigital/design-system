@@ -12,6 +12,50 @@ import {
     EXAMPLE_CARD_FEATURE_VARIANT,
 } from './_test_examples';
 
+describe('FOR: Macro: Headline figures', () => {
+    const cards = [
+        { ...EXAMPLE_CARD_FEATURE_VARIANT, title: { ...EXAMPLE_CARD_FEATURE_VARIANT.title, id: 'headline-1' } },
+        {
+            ...EXAMPLE_CARD_WITH_IMAGE,
+            title: { ...EXAMPLE_CARD_WITH_IMAGE.title, id: 'headline-2' },
+            body: { figure: '24.8 million', text: 'Households', id: 'headline-text-2', itemsList: EXAMPLE_CARD_WITH_LIST.body.itemsList },
+        },
+    ];
+
+    test('THEN: it generates the existing grid wrappers and delegates unchanged card content', async () => {
+        const $ = cheerio.load(renderComponent('card/headline-figures', { cards }));
+        const set = $('.ons-card-set--headline-figures');
+
+        expect(set.hasClass('ons-grid')).toBe(true);
+        expect(set.hasClass('ons-grid-flex-gap')).toBe(true);
+        expect(set.hasClass('ons-card-set--figure-bottom')).toBe(false);
+        expect(set.hasClass('ons-card-set--rounded')).toBe(false);
+        expect($('.ons-container')).toHaveLength(0);
+        expect(set.children('.ons-grid__col.ons-grid__col--flex-col')).toHaveLength(cards.length);
+
+        cards.forEach((card, index) => {
+            const manual = cheerio.load(renderComponent('card', { ...card, variant: 'feature' }));
+            expect(set.children().eq(index).children('.ons-card').prop('outerHTML')).toBe(manual('.ons-card').prop('outerHTML'));
+        });
+        expect(await axe($.html())).toHaveNoViolations();
+    });
+
+    it.each([
+        [false, false],
+        [false, true],
+        [true, false],
+        [true, true],
+    ])('THEN: it applies independent flags only to the set (bottom aligned: %s, rounded: %s)', (bottomAligned, rounded) => {
+        const $ = cheerio.load(renderComponent('card/headline-figures', { cards, bottomAligned, rounded }));
+        const set = $('.ons-card-set--headline-figures');
+
+        expect(set.hasClass('ons-card-set--figure-bottom')).toBe(bottomAligned);
+        expect(set.hasClass('ons-card-set--rounded')).toBe(rounded);
+        expect($('.ons-card--figure-bottom, .ons-card--rounded')).toHaveLength(0);
+        expect($('.ons-card--feature')).toHaveLength(cards.length);
+    });
+});
+
 describe('FOR: Macro: Card', () => {
     describe('GIVEN: Params: required', () => {
         describe('WHEN: all required params are provided', () => {

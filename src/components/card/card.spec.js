@@ -16,25 +16,31 @@ function renderHeadlineSet(cards, figureAlignment, rounded = false) {
     </div>`;
 }
 
-function renderCardSet(wide, figureAlignment, withList = true, rounded = false) {
-    const cards = Array.from({ length: 5 }, (_, index) =>
-        renderComponent('card', {
-            ...EXAMPLE_CARD_FEATURE_VARIANT,
-            title: {
-                text: index === 1 ? 'A longer headline that wraps across multiple lines' : `Headline ${index + 1}`,
-                subtitle: 'England and Wales',
-                ...(index === 0 ? { url: '#headline-1' } : {}),
-            },
-            body: {
-                figure: index === 1 ? '6.15 Million households in England' : '581,363',
-                text: index === 1 ? 'Supporting text that also wraps across several lines in narrower cards' : 'In 2023, up 0.7% from 2022',
-                ...(index === 1 && withList ? { itemsList: [{ text: 'Additional supporting information' }] } : {}),
-            },
-        }),
-    );
+function renderCardSet(wide, figureAlignment, withList = true, rounded = false, useParent = false) {
+    const cards = Array.from({ length: 5 }, (_, index) => ({
+        ...EXAMPLE_CARD_FEATURE_VARIANT,
+        title: {
+            text: index === 1 ? 'A longer headline that wraps across multiple lines' : `Headline ${index + 1}`,
+            subtitle: 'England and Wales',
+            ...(index === 0 ? { url: '#headline-1' } : {}),
+        },
+        body: {
+            figure: index === 1 ? '6.15 Million households in England' : '581,363',
+            text: index === 1 ? 'Supporting text that also wraps across several lines in narrower cards' : 'In 2023, up 0.7% from 2022',
+            ...(index === 1 && withList ? { itemsList: [{ text: 'Additional supporting information' }] } : {}),
+        },
+    }));
 
     return `<div class="ons-container${wide ? ' ons-container--wide' : ''}">
-        ${renderHeadlineSet(cards, figureAlignment, rounded)}
+        ${
+            useParent
+                ? renderComponent('card/headline-figures', { cards, bottomAligned: figureAlignment === 'bottom', rounded })
+                : renderHeadlineSet(
+                      cards.map((card) => renderComponent('card', card)),
+                      figureAlignment,
+                      rounded,
+                  )
+        }
     </div>`;
 }
 
@@ -58,6 +64,47 @@ async function cardState() {
 describe('Headline figure cards', () => {
     afterEach(async () => {
         await jestPuppeteer.resetPage();
+    });
+
+    it.each([
+        [false, false, 1200],
+        [false, true, 1200],
+        [true, false, 1200],
+        [true, true, 1200],
+        [false, false, 375],
+        [false, true, 375],
+        [true, false, 375],
+        [true, true, 375],
+    ])('matches parent and manual layouts (bottom aligned: %s, rounded: %s, width: %i)', async (bottomAligned, rounded, width) => {
+        await setViewport(page, { width, height: 1100 });
+        const layouts = [];
+        for (const useParent of [false, true]) {
+            await setTestPage('/test', renderCardSet(false, bottomAligned ? 'bottom' : undefined, true, rounded, useParent));
+            await page.evaluate(() => document.fonts.ready);
+            layouts.push(
+                await page.$$eval('.ons-card', (cards) =>
+                    cards.map((card) => {
+                        const rect = card.getBoundingClientRect();
+                        const figure = card.querySelector('.ons-card__figure').getBoundingClientRect();
+                        const body = card.querySelector('.ons-card__body').getBoundingClientRect();
+                        return {
+                            left: rect.left,
+                            top: rect.top,
+                            width: rect.width,
+                            height: rect.height,
+                            figureTop: figure.top,
+                            bodyBottom: body.bottom,
+                            alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                            radius: getComputedStyle(card).borderRadius,
+                            links: card.querySelectorAll('a').length,
+                        };
+                    }),
+                ),
+            );
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        }
+        expect(layouts[0]).toHaveLength(5);
+        expect(layouts[1]).toEqual(layouts[0]);
     });
 
     it.each([

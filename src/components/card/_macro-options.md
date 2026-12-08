@@ -5,6 +5,32 @@
 | body    | `Object<Body>`            | true     | An object containing body attributes for [the card’s body](#body).                                                                                    |
 | variant | string                    | false    | A single value to adjust the component using available variants: “feature”                                                                            |
 
+## Optional headline figure parent macro
+
+Use `onsHeadlineFigures` to render a set of headline figure cards without repeating the grid container, column wrappers and individual `onsCard` calls:
+
+```njk
+{% from "components/card/_headline-figures-macro.njk" import onsHeadlineFigures %}
+
+{{ onsHeadlineFigures({
+    "cards": headlineCards,
+    "bottomAligned": true,
+    "rounded": true
+}) }}
+```
+
+| Name          | Type          | Required | Description                                                                                                                                                                                           |
+| ------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cards         | array`<Card>` | true     | Card data in display order. Each card uses the `title`, optional `image` and `body` options above, with `body.figure` provided. The parent renders each card with `variant: 'feature'` automatically. |
+| bottomAligned | boolean       | false    | Set to `true` to bottom-align the content group of every headline tile in the set. Defaults to `false` (top alignment).                                                                               |
+| rounded       | boolean       | false    | Set to `true` to apply 8px corners to every headline tile in the set. Defaults to `false` (square corners). Independent of `bottomAligned`.                                                           |
+
+The parent generates the existing headline grid and column markup, delegates card rendering to `onsCard`, and translates the flags into the container classes documented below. It does not add an outer page container; place it inside the standard, wide or full-width layout supplied by your page.
+
+This macro is optional. Manually authored headline sets using `onsCard` and the existing grid markup remain supported, with the same layout, defaults and set-level modifiers. The default and long-content examples retain this approach; the [bottom-aligned, rounded example](example-card-set-with-headline-figures-bottom-aligned-rounded.html) demonstrates the parent macro.
+
+## Headline figure layout
+
 For feature cards with a headline figure, the macro adds the following wrappers automatically. Content providers do not need to add them:
 
 - `ons-card__heading` groups the image and title (inside the title link when provided) and optional subtitle.
@@ -37,7 +63,7 @@ The headline figure card set fills the available row with one, two or three card
 
 Both examples use figures including [Census 2021 household figures](https://www.ons.gov.uk/peoplepopulationandcommunity/householdcharacteristics/homeinternetandsocialmediausage/bulletins/householdandresidentcharacteristicsenglandandwales/census2021) and [alcohol-specific deaths registered in 2023](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/bulletins/alcoholrelateddeathsintheunitedkingdom/registeredin2023). The long-content example shows how supporting text moves down beneath a wrapping figure while figure tops remain aligned.
 
-See [the bottom-aligned, rounded headline figures example](example-card-set-with-headline-figures-bottom-aligned-rounded.html), which applies both optional classes to the set container.
+See [the bottom-aligned, rounded headline figures example](example-card-set-with-headline-figures-bottom-aligned-rounded.html), which uses the parent macro's flags to apply both optional classes to the set container.
 
 Rounded corners are optional and independent of alignment. They do not add a visible border or change the system-wide corner treatment. Linked rounded tiles retain the rounded edge in hover, focus and active states.
 
