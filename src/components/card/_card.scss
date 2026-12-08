@@ -8,6 +8,13 @@
         outline: 1px solid transparent;
     }
 
+    &--rounded {
+        &,
+        .ons-card__link::after {
+            border-radius: 8px;
+        }
+    }
+
     &__link {
         display: flex;
         flex-direction: column;

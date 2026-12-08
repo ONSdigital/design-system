@@ -179,6 +179,23 @@ describe('FOR: Macro: Card', () => {
         });
     });
 
+    describe('GIVEN: Params: rounded', () => {
+        it.each([undefined, false, true])('THEN: headline tiles opt in to rounded corners with rounded: %s', (rounded) => {
+            const $ = cheerio.load(renderComponent('card', { ...EXAMPLE_CARD_FEATURE_VARIANT, rounded }));
+
+            expect($('.ons-card').hasClass('ons-card--rounded')).toBe(rounded === true);
+        });
+
+        it.each([EXAMPLE_CARD_FULL_EXAMPLE, { ...EXAMPLE_CARD, variant: 'feature' }])(
+            'THEN: cards without a headline feature figure ignore rounded corners (%j)',
+            (params) => {
+                const $ = cheerio.load(renderComponent('card', { ...params, rounded: true }));
+
+                expect($('.ons-card').hasClass('ons-card--rounded')).toBe(false);
+            },
+        );
+    });
+
     describe('GIVEN: Params: variant', () => {
         describe('WHEN: variant is set to feature', () => {
             const $ = cheerio.load(renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT));

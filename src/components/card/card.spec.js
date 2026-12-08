@@ -1,12 +1,13 @@
 import { setViewport } from '../../tests/helpers/puppeteer';
-import { gotoTestPath, renderComponent, renderTemplate, setTestPage } from '../../tests/helpers/rendering';
+import { gotoTestPath, renderComponent, setTestPage } from '../../tests/helpers/rendering';
 import { EXAMPLE_CARD_FEATURE_VARIANT, EXAMPLE_CARD_FULL_EXAMPLE } from './_test_examples';
 
-function renderCardSet(wide, figureAlignment, withList = true) {
+function renderCardSet(wide, figureAlignment, withList = true, rounded = false) {
     const cards = Array.from({ length: 5 }, (_, index) =>
         renderComponent('card', {
             ...EXAMPLE_CARD_FEATURE_VARIANT,
             figureAlignment,
+            rounded,
             title: {
                 text: index === 1 ? 'A longer headline that wraps across multiple lines' : `Headline ${index + 1}`,
                 subtitle: 'England and Wales',
@@ -39,6 +40,7 @@ async function cardState() {
             color: linkStyle.color,
             underline: linkStyle.textDecorationLine,
             underlineColor: linkStyle.textDecorationColor,
+            radius: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius],
         };
     });
 }
@@ -138,7 +140,7 @@ describe('Headline figure cards', () => {
     });
 
     describe('headline examples', () => {
-        it('lists only the two default headline examples', async () => {
+        it('lists the two default headline examples and the bottom-aligned rounded example', async () => {
             await gotoTestPath('/components/card');
 
             const examples = await page.$$eval('a[href*="headline-figures"]', (links) =>
@@ -146,6 +148,7 @@ describe('Headline figure cards', () => {
             );
 
             expect(examples).toEqual([
+                '/components/card/example-card-set-with-headline-figures-bottom-aligned-rounded.html',
                 '/components/card/example-card-set-with-headline-figures-long-content.html',
                 '/components/card/example-card-set-with-headline-figures.html',
             ]);
@@ -181,6 +184,7 @@ describe('Headline figure cards', () => {
                         bodyTop: body.getBoundingClientRect().top,
                         gap: body.getBoundingClientRect().top - figure.getBoundingClientRect().bottom,
                         alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                        radius: getComputedStyle(card).borderRadius,
                     };
                 }),
             );
@@ -188,6 +192,7 @@ describe('Headline figure cards', () => {
             expect(layout).toHaveLength(3);
             for (const card of layout) {
                 expect(card.alignment).toBe('start');
+                expect(card.radius).toBe('0px');
                 expect(Math.abs(card.gap - 8)).toBeLessThan(1);
             }
             if (longContent && width !== 768) {
@@ -213,24 +218,70 @@ describe('Headline figure cards', () => {
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         });
 
-        it('retains the unlisted bottom-aligned reference', async () => {
-            await setTestPage(
-                '/test',
-                renderTemplate('{% include "components/card/_example-card-set-with-headline-figures-bottom-aligned.njk" %}'),
+        it.each([
+            [1920, 3],
+            [1000, 2],
+            [768, 1],
+            [375, 1],
+        ])('demonstrates bottom-aligned rounded tiles at width %i', async (width, columns) => {
+            await setViewport(page, { width, height: 1100 });
+            await gotoTestPath('/components/card/example-card-set-with-headline-figures-bottom-aligned-rounded');
+            await page.evaluate(() => document.fonts.ready);
+
+            const layout = await page.$$eval('.ons-card', (cards) =>
+                cards.map((card) => {
+                    const rect = card.getBoundingClientRect();
+                    const style = getComputedStyle(card);
+                    return {
+                        top: rect.top,
+                        bottom: rect.bottom,
+                        contentBottom: card.querySelector('.ons-card__content').getBoundingClientRect().bottom,
+                        alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                        radius: [
+                            style.borderTopLeftRadius,
+                            style.borderTopRightRadius,
+                            style.borderBottomRightRadius,
+                            style.borderBottomLeftRadius,
+                        ],
+                    };
+                }),
             );
 
-            expect(
-                await page.$$eval('.ons-card', (cards) =>
-                    cards.map((card) => getComputedStyle(card.querySelector('.ons-card__content')).alignSelf),
-                ),
-            ).toEqual(['end', 'end', 'end']);
+            expect(layout).toHaveLength(3);
+            for (const card of layout) {
+                expect(card.alignment).toBe('end');
+                expect(card.radius).toEqual(['8px', '8px', '8px', '8px']);
+            }
+            const firstRow = layout.filter((card) => Math.abs(card.top - layout[0].top) < 1);
+            expect(firstRow).toHaveLength(columns);
+            for (const card of firstRow) {
+                expect(Math.abs(card.bottom - layout[0].bottom)).toBeLessThan(1);
+                expect(Math.abs(card.contentBottom - layout[0].contentBottom)).toBeLessThan(1);
+            }
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         });
     });
 
-    describe('linked feature cards', () => {
+    it.each([
+        [undefined, true, 'start', '8px'],
+        ['bottom', false, 'end', '0px'],
+    ])('keeps alignment and rounding independent (%s, rounded: %s)', async (figureAlignment, rounded, alignment, radius) => {
+        await setTestPage('/test', renderCardSet(false, figureAlignment, true, rounded));
+
+        expect(
+            await page.$$eval('.ons-card', (cards) =>
+                cards.map((card) => ({
+                    alignment: getComputedStyle(card.querySelector('.ons-card__content')).alignSelf,
+                    radius: getComputedStyle(card).borderRadius,
+                })),
+            ),
+        ).toEqual(Array(5).fill({ alignment, radius }));
+    });
+
+    describe.each([false, true])('linked feature cards (rounded: %s)', (rounded) => {
         beforeEach(async () => {
             await setViewport(page, { width: 1200, height: 1100 });
-            await setTestPage('/test', renderCardSet(false));
+            await setTestPage('/test', renderCardSet(false, undefined, true, rounded));
         });
 
         async function hoverTilePadding() {
@@ -242,17 +293,31 @@ describe('Headline figure cards', () => {
             return point;
         }
 
+        it('keeps the stretched link within the tile corners', async () => {
+            const corner = await page.$eval('.ons-card', (card) => {
+                const rect = card.getBoundingClientRect();
+                return {
+                    linked: document.elementFromPoint(rect.left + 0.5, rect.top + 0.5).closest('a') !== null,
+                    radius: getComputedStyle(card.querySelector('.ons-card__link'), '::after').borderRadius,
+                };
+            });
+
+            expect(corner).toEqual({ linked: !rounded, radius: rounded ? '8px' : '0px' });
+        });
+
         it('has a blue underlined headline and a tile-wide hover and click target', async () => {
             expect(await cardState()).toMatchObject({
                 background: 'rgb(245, 245, 246)',
                 color: 'rgb(32, 96, 149)',
                 underline: 'underline',
+                radius: Array(4).fill(rounded ? '8px' : '0px'),
             });
             const point = await hoverTilePadding();
             expect(await cardState()).toMatchObject({
                 background: 'rgb(233, 239, 244)',
                 color: 'rgb(0, 60, 87)',
                 underline: 'underline',
+                radius: Array(4).fill(rounded ? '8px' : '0px'),
             });
             await page.mouse.click(point.x, point.y);
             await page.waitForFunction(() => window.location.hash === '#headline-1');
@@ -268,6 +333,7 @@ describe('Headline figure cards', () => {
                 outline: 'rgb(34, 34, 34)',
                 outlineStyle: 'solid',
                 outlineWidth: '2px',
+                radius: Array(4).fill(rounded ? '8px' : '0px'),
                 color: 'rgb(34, 34, 34)',
                 underline: 'underline',
                 underlineColor: 'rgb(34, 34, 34)',
@@ -292,6 +358,7 @@ describe('Headline figure cards', () => {
                 background: 'rgb(251, 201, 0)',
                 outline: 'rgb(34, 34, 34)',
                 outlineStyle: 'solid',
+                radius: Array(4).fill(rounded ? '8px' : '0px'),
                 color: 'rgb(34, 34, 34)',
                 underline: 'underline',
                 underlineColor: 'rgb(34, 34, 34)',
@@ -318,11 +385,12 @@ describe('Headline figure cards', () => {
         });
     });
 
-    it('keeps secondary feature-card links independently clickable', async () => {
+    it.each([false, true])('keeps secondary feature-card links independently clickable (rounded: %s)', async (rounded) => {
         await setTestPage(
             '/test',
             renderComponent('card', {
                 ...EXAMPLE_CARD_FEATURE_VARIANT,
+                rounded,
                 body: {
                     ...EXAMPLE_CARD_FEATURE_VARIANT.body,
                     itemsList: [{ text: 'Secondary destination', url: '#secondary' }],

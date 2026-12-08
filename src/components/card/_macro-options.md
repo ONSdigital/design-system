@@ -5,6 +5,7 @@
 | body            | `Object<Body>`            | true     | An object containing body attributes for [the card’s body](#body).                                                                                                      |
 | variant         | string                    | false    | A single value to adjust the component using available variants: “feature”                                                                                              |
 | figureAlignment | string                    | false    | Set to `"bottom"` on feature cards with a headline figure to align the figure and supporting content together at the bottom of each card. Figure tops align by default. |
+| rounded         | boolean                   | false    | Set to `true` on feature cards with a headline figure to give the tile an 8px corner radius. Defaults to `false` (square corners). Independent of `figureAlignment`.    |
 
 For feature cards with a headline figure, the macro adds the following wrappers automatically. Content providers do not need to add them:
 
@@ -21,7 +22,9 @@ The headline figure card set fills the available row with one, two or three card
 
 Both examples use figures including [Census 2021 household figures](https://www.ons.gov.uk/peoplepopulationandcommunity/householdcharacteristics/homeinternetandsocialmediausage/bulletins/householdandresidentcharacteristicsenglandandwales/census2021) and [alcohol-specific deaths registered in 2023](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/causesofdeath/bulletins/alcoholrelateddeathsintheunitedkingdom/registeredin2023). The long-content example shows how supporting text moves down beneath a wrapping figure while figure tops remain aligned.
 
-Bottom alignment remains available by setting `figureAlignment` to `"bottom"` on every card in a set. The previous default example is retained in `_example-card-set-with-headline-figures-bottom-aligned.njk` alongside the component as a reference, but is not listed on the card examples page.
+Bottom alignment is available by setting `figureAlignment` to `"bottom"` on every card in a set. See [the bottom-aligned, rounded headline figures example](example-card-set-with-headline-figures-bottom-aligned-rounded.html), which also sets `rounded` to `true` on each card.
+
+Rounded corners are optional and independent of alignment: set `rounded` to `true` for an 8px tile corner radius with either alignment, or omit it to keep square corners. This option applies only to feature cards with a headline figure; standard cards and feature cards without a figure are unchanged. It does not add a visible border or change the system-wide corner treatment. Linked rounded tiles retain the rounded edge in hover, focus and active states.
 
 Headline figure card sets use the container's responsive grid gutters for both horizontal and vertical spacing, including between wrapped rows and the wider gutters in wide containers. On mobile, where the horizontal gutter is zero, stacked cards retain a `1rem` vertical gap.
 

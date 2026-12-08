@@ -14,6 +14,9 @@
     {% if bottomAlignedFigure %}
         {% set cardClasses = cardClasses + ' ons-card--figure-bottom' %}
     {% endif %}
+    {% if params.rounded and params.variant == 'feature' and params.body.figure %}
+        {% set cardClasses = cardClasses + ' ons-card--rounded' %}
+    {% endif %}
 
     <div class="{{ cardClasses }}">
         {% set imageBlock %}
