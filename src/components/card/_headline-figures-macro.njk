@@ -1,0 +1,20 @@
+{% macro onsHeadlineFigures(params) %}
+    {% from "components/card/_macro.njk" import onsCard %}
+
+    <div
+        class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures{{ ' ons-card-set--figure-bottom' if params.bottomAligned }}{{ ' ons-card-set--rounded' if params.rounded }}"
+    >
+        {% for card in params.cards %}
+            <div class="ons-grid__col ons-grid__col--flex-col">
+                {{
+                    onsCard({
+                        "variant": 'feature',
+                        "title": card.title,
+                        "image": card.image,
+                        "body": card.body
+                    })
+                }}
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}

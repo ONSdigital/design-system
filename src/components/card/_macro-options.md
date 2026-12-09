@@ -1,35 +1,103 @@
-| Name    | Type                      | Required | Description                                                                                                                                           |
-| ------- | ------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| title   | `Object<Title>`           | true     | An object containing title attributes for [the card’s title](#title).                                                                                 |
-| image   | `Object<Image>` or `true` | false    | An object containing path attributes for [the card’s image](#image). If value is `true` will show placeholder with root as `placeholderURL` base path |
-| body    | `Object<Body>`            | true     | An object containing body attributes for [the card’s body](#body).                                                                                    |
-| variant | string                    | false    | A single value to adjust the component using available variants: “feature”                                                                            |
+| Name    | Type                      | Required | Description                                                |
+| ------- | ------------------------- | -------- | ---------------------------------------------------------- |
+| title   | `Object<Title>`           | true     | [Card title settings](#title).                             |
+| image   | `Object<Image>` or `true` | false    | [Image settings](#image), or `true` to show a placeholder. |
+| body    | `Object<Body>`            | true     | [Card body settings](#body).                               |
+| variant | string                    | false    | Set to `"feature"` for a feature card.                     |
+
+## Headline figure parent macro
+
+Use `onsHeadlineFigures` to render headline cards and their grid wrappers:
+
+```njk
+{% from "components/card/_headline-figures-macro.njk" import onsHeadlineFigures %}
+
+{{ onsHeadlineFigures({
+    "cards": headlineCards,
+    "bottomAligned": true,
+    "rounded": true
+}) }}
+```
+
+| Name          | Type          | Required | Description                                                                                                                  |
+| ------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| cards         | array`<Card>` | true     | Cards in display order, using `title`, optional `image` and `body` with `body.figure`. The parent sets `variant: 'feature'`. |
+| bottomAligned | boolean       | false    | Bottom-align all content groups. Defaults to `false` (top aligned).                                                          |
+| rounded       | boolean       | false    | Apply 8px corners to all tiles. Defaults to `false` (square).                                                                |
+
+The flags are independent and apply to the whole set. Supply the outer page container to control its width.
+
+The parent is optional. You can still use `onsCard` with manually authored grid markup, as shown below.
+
+## Headline figure layout
+
+Headline feature cards use two shared grid rows. `onsCard` adds these wrappers automatically:
+
+- `ons-card__heading`: image, title and optional subtitle.
+- `ons-card__content`: figure, supporting text and optional list, separated by an 8px gap at the default font size.
+
+Figure tops align by default. Supporting text stays below its figure and moves down when the figure wraps. Bottom alignment aligns the entire content group, not individual figure bottoms.
+
+### Manual layout
+
+Use `ons-grid ons-grid-flex-gap ons-card-set--headline-figures` on the set container. Place each feature card inside an `ons-grid__col ons-grid__col--flex-col` wrapper. Configure alignment and corners on the set, not individual cards:
+
+| Optional container classes                          | Treatment for every headline tile in the set |
+| --------------------------------------------------- | -------------------------------------------- |
+| None                                                | Top aligned, square corners                  |
+| `ons-card-set--figure-bottom`                       | Bottom aligned, square corners               |
+| `ons-card-set--rounded`                             | Top aligned, 8px corners                     |
+| `ons-card-set--figure-bottom ons-card-set--rounded` | Bottom aligned, 8px corners                  |
+
+For example, to apply both options:
+
+```html
+<div class="ons-grid ons-grid-flex-gap ons-card-set--headline-figures ons-card-set--figure-bottom ons-card-set--rounded">
+    <!-- Grid columns containing onsCard output -->
+</div>
+```
+
+Modifiers apply only to headline feature cards in that set, not standard cards, cards without figures, standalone cards or nested sets.
+
+The previous per-card `figureAlignment` and `rounded` options, and `ons-card--figure-bottom` and `ons-card--rounded` classes, are no longer supported. Use the parent flags or set-level classes instead.
+
+### Examples
+
+- [Default](example-card-set-with-headline-figures.html): manual layout with short content.
+- [Long content](example-card-set-with-headline-figures-long-content.html): manual layout with wrapping headings, figures and text.
+- [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both flags.
+
+Sets use responsive grid gutters and stack on smaller screens, retaining a `1rem` mobile gap.
+
+## Feature card links
+
+Setting `title.url` makes the whole feature tile clickable through `ons-card--linked`. Secondary links remain independently clickable. Tiles show a pale-blue hover background and yellow focus/active background with a dark outline. Rounded tiles retain their corners in these states. Standard cards keep title-only links.
 
 ## Image
 
-| Name           | Type   | Required | Description                                                                                                          |
-| -------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| smallSrc       | string | true     | Path to the non-retina version of the image                                                                          |
-| largeSrc       | string | false    | Path to the retina version of the image                                                                              |
-| alt            | string | false    | The HTML `alt` tag to explain the appearance and function of the image. Not required if the image is only decorative |
-| placeholderUrl | string | false    | Optional base path for placeholder image                                                                             |
+| Name           | Type   | Required | Description                                          |
+| -------------- | ------ | -------- | ---------------------------------------------------- |
+| smallSrc       | string | true     | Non-retina image path.                               |
+| largeSrc       | string | false    | Retina image path.                                   |
+| alt            | string | false    | Alternative text. Leave empty for decorative images. |
+| placeholderUrl | string | false    | Base path for the placeholder image.                 |
 
 ## Title
 
-| Name         | Type   | Required | Description                                                                   |
-| ------------ | ------ | -------- | ----------------------------------------------------------------------------- |
-| text         | string | true     | The text for the card title                                                   |
-| subtitle     | string | false    | The text for the card subtitle                                                |
-| headingLevel | int    | false    | Number used to determine the heading level of the card title. Defaults to `2` |
-| classes      | string | false    | Font size classes for the card title. Defaults to `ons-u-fs-m`                |
-| url          | string | false    | The URL for the title link `href` attribute                                   |
-| id           | string | true     | The HTML `id` attribute for the card title                                    |
+| Name         | Type   | Required | Description                                        |
+| ------------ | ------ | -------- | -------------------------------------------------- |
+| text         | string | true     | Title text.                                        |
+| subtitle     | string | false    | Subtitle text.                                     |
+| headingLevel | int    | false    | Heading level. Defaults to `2`.                    |
+| classes      | string | false    | Title font size classes. Defaults to `ons-u-fs-m`. |
+| url          | string | false    | Title link URL.                                    |
+| id           | string | true     | Title element ID.                                  |
 
 ## Body
 
-| Name      | Type                                                        | Required | Description                                                                               |
-| --------- | ----------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| figure    | string                                                      | false    | Headline figure for the card element                                                      |
-| text      | string                                                      | true     | The excerpt text for the card element                                                     |
-| id        | string                                                      | true     | The HTML `id` for the card text excerpt. Used for the card’s `aria-describedBy` attribute |
-| itemsList | `Array<ListItem>` [_(ref)_](/foundations/typography/#lists) | false    | A list of links for child items of the card                                               |
+| Name      | Type                                                        | Required | Description                                        |
+| --------- | ----------------------------------------------------------- | -------- | -------------------------------------------------- |
+| figure    | string                                                      | false    | Headline figure. Required by `onsHeadlineFigures`. |
+| text      | string                                                      | true     | Supporting text.                                   |
+| id        | string                                                      | true     | Supporting text element ID.                        |
+| itemsList | `Array<ListItem>` [_(ref)_](/foundations/typography/#lists) | false    | Supporting list items.                             |
