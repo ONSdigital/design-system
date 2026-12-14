@@ -48,11 +48,14 @@ async function cardState() {
     return page.$eval('.ons-card', (card) => {
         const style = getComputedStyle(card);
         const linkStyle = getComputedStyle(card.querySelector('.ons-card__link'));
+        const rect = card.getBoundingClientRect();
         return {
             background: style.backgroundColor,
+            shadow: style.boxShadow,
             outline: style.outlineColor,
             outlineStyle: style.outlineStyle,
             outlineWidth: style.outlineWidth,
+            bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
             color: linkStyle.color,
             underline: linkStyle.textDecorationLine,
             underlineColor: linkStyle.textDecorationColor,
@@ -428,6 +431,7 @@ describe('Headline figure cards', () => {
                 background: 'rgb(245, 245, 246)',
                 color: 'rgb(32, 96, 149)',
                 underline: 'underline',
+                shadow: 'none',
                 radius: Array(4).fill(rounded ? '8px' : '0px'),
             });
             const point = await hoverTilePadding();
@@ -435,6 +439,7 @@ describe('Headline figure cards', () => {
                 background: 'rgb(233, 239, 244)',
                 color: 'rgb(0, 60, 87)',
                 underline: 'underline',
+                shadow: 'none',
                 radius: Array(4).fill(rounded ? '8px' : '0px'),
             });
             await page.mouse.click(point.x, point.y);
@@ -444,13 +449,16 @@ describe('Headline figure cards', () => {
 
         it('shows yellow focus over hover and supports one native keyboard link', async () => {
             await hoverTilePadding();
+            const { bounds } = await cardState();
             await page.keyboard.press('Tab');
             expect(await page.$eval('.ons-card__link', (link) => link === document.activeElement)).toBe(true);
             expect(await cardState()).toMatchObject({
                 background: 'rgb(251, 201, 0)',
-                outline: 'rgb(34, 34, 34)',
+                shadow: 'rgb(34, 34, 34) 0px 4px 0px 0px',
+                outline: 'rgba(0, 0, 0, 0)',
                 outlineStyle: 'solid',
                 outlineWidth: '2px',
+                bounds,
                 radius: Array(4).fill(rounded ? '8px' : '0px'),
                 color: 'rgb(34, 34, 34)',
                 underline: 'underline',
@@ -468,14 +476,18 @@ describe('Headline figure cards', () => {
             expect(new URL(page.url()).hash).toBe('#headline-1');
         });
 
-        it('shows yellow and a dark outline while the tile is pressed', async () => {
+        it('shows yellow and a dark bottom edge while the tile is pressed', async () => {
             await hoverTilePadding();
+            const { bounds } = await cardState();
             await page.mouse.down();
             await page.$eval('.ons-card__link', (link) => link.blur());
             expect(await cardState()).toMatchObject({
                 background: 'rgb(251, 201, 0)',
-                outline: 'rgb(34, 34, 34)',
+                shadow: 'rgb(34, 34, 34) 0px 4px 0px 0px',
+                outline: 'rgba(0, 0, 0, 0)',
                 outlineStyle: 'solid',
+                outlineWidth: '2px',
+                bounds,
                 radius: Array(4).fill(rounded ? '8px' : '0px'),
                 color: 'rgb(34, 34, 34)',
                 underline: 'underline',
@@ -494,12 +506,21 @@ describe('Headline figure cards', () => {
             ).toEqual({ links: 0, background: 'rgb(245, 245, 246)' });
         });
 
-        it('retains a visible tile focus outline in forced colours', async () => {
+        it.each(['focus', 'active'])('retains a visible tile %s outline in forced colours', async (stateName) => {
             await page.emulateMediaFeatures([{ name: 'forced-colors', value: 'active' }]);
-            await page.keyboard.press('Tab');
+            if (stateName === 'focus') {
+                await page.keyboard.press('Tab');
+            } else {
+                await hoverTilePadding();
+                await page.mouse.down();
+                await page.$eval('.ons-card__link', (link) => link.blur());
+            }
             const state = await cardState();
-            expect(state).toMatchObject({ outlineStyle: 'solid', outlineWidth: '2px' });
+            expect(state).toMatchObject({ outlineStyle: 'solid', outlineWidth: '2px', shadow: 'none' });
             expect(state.outline).not.toBe(state.background);
+            if (stateName === 'active') {
+                await page.mouse.up();
+            }
         });
     });
 

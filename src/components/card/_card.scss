@@ -44,7 +44,12 @@
         &:has(.ons-card__link:focus),
         &:has(.ons-card__link:active) {
             background-color: var(--ons-color-focus);
-            outline: 2px solid var(--ons-color-text-link-focus);
+            box-shadow: 0 4px 0 0 var(--ons-color-text-link-focus);
+            outline: 2px solid transparent;
+
+            @media (forced-colors: active) {
+                outline-color: Highlight;
+            }
 
             .ons-card__link {
                 color: var(--ons-color-text-link-focus);

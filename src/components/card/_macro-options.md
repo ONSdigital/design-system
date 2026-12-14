@@ -71,7 +71,7 @@ Sets use responsive grid gutters and stack on smaller screens, retaining a `1rem
 
 ## Feature card links
 
-Setting `title.url` makes the whole feature tile clickable through `ons-card--linked`. Secondary links remain independently clickable. Tiles show a pale-blue hover background and yellow focus/active background with a dark outline. Rounded tiles retain their corners in these states. Standard cards keep title-only links.
+Setting `title.url` makes the whole feature tile clickable. Secondary links remain independently clickable. Standard cards keep title-only links.
 
 ## Image
 
