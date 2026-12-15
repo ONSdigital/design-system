@@ -40,7 +40,11 @@
             {% if params.id %}id="{{ params.id }}"{% endif %}
             {% if params.attributes %}{% for attribute, value in (params.attributes.items() if params.attributes is mapping and params.attributes.items else params.attributes) %}{{ ' ' }}{{ attribute }}{% if value %}="{{ value }}"{% endif %}{% endfor %}{% endif %}
         >
-            {{- params.text | safe -}}
+            {%- if isCheckboxOrRadio == true -%}
+                <span class="ons-label__text ons-js-label-text">{{- params.text | safe -}}</span>
+            {%- else -%}
+                {{- params.text | safe -}}
+            {%- endif -%}
 
             {%- if isCheckboxOrRadio == true and params.description -%}
                 {{- ariaHiddenDescription | safe -}}
