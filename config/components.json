@@ -2,6 +2,10 @@
     "access-code": {
         "macroName": "onsAccessCode"
     },
+    "card/headline-figures": {
+        "templateName": "components/card/_headline-figures-macro.njk",
+        "macroName": "onsHeadlineFigures"
+    },
     "char-check-limit": {
         "macroName": "onsCharLimit"
     },
