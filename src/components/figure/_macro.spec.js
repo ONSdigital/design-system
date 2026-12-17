@@ -489,6 +489,49 @@ describe('macro: figure', () => {
             );
         });
 
+        it.each([
+            ['table', {}],
+            ['chart', { 'data-ga-chart-title': 'Figure 1: Example data', 'data-ga-chart-type': 'bar' }],
+        ])('renders %s download analytics on the anchor, not the list item', (_, additionalAttributes) => {
+            const linkAttributes = {
+                'data-ga-event': 'file-download',
+                'data-ga-file-extension': 'csv',
+                'data-ga-file-name': 'example.csv',
+                'data-ga-link-text': 'Download CSV (1KB)',
+                'data-ga-link-url': '/data/example.csv',
+                'data-ga-link-domain': 'example.com',
+                'data-ga-file-size': '0.358',
+                ...additionalAttributes,
+            };
+            const $ = cheerio.load(
+                renderComponent(
+                    'figure',
+                    {
+                        ...EXAMPLE_FIGURE_BASIC,
+                        download: {
+                            title: 'Downloads',
+                            itemsList: [
+                                {
+                                    text: 'Download CSV (1KB)',
+                                    url: 'https://example.com/data/example.csv',
+                                    linkAttributes,
+                                },
+                            ],
+                        },
+                    },
+                    CALLER_CONTENT,
+                ),
+            );
+            const $link = $('#figure-downloads--example-figure a.ons-list__link');
+
+            expect($link.attr('href')).toBe('https://example.com/data/example.csv');
+            expect($link.text()).toBe('Download CSV (1KB)');
+            for (const [attribute, value] of Object.entries(linkAttributes)) {
+                expect($link.attr(attribute)).toBe(value);
+                expect($(`[${attribute}]`).get()).toEqual($link.get());
+            }
+        });
+
         it('does not render downloads when not provided', () => {
             const faker = templateFaker();
             const detailsSpy = faker.spy('details');
