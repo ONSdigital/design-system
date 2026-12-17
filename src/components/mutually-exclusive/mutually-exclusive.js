@@ -7,6 +7,7 @@ const groupAttrAdjective = 'data-group-adjective';
 const optionAttrAdjective = 'data-option-adjective';
 const inputAbbrClass = 'ons-js-input-abbr';
 const inputLegendClass = 'ons-js-input-legend';
+const labelTextClass = 'ons-js-label-text';
 
 export default class MutuallyExclusive {
     constructor(context) {
@@ -115,7 +116,11 @@ export default class MutuallyExclusive {
             } else if (label.classList.contains(inputLegendClass) && label.querySelector('h1')) {
                 labelText = label.querySelector('h1').innerText;
             } else {
-                labelText = [...label.childNodes].filter((node) => node.nodeType === 3 && node.textContent.trim())[0].textContent.trim();
+                // Checkbox and radio labels wrap their text in a span, so read the text nodes from there
+                const textContainer = label.querySelector(`.${labelTextClass}`) || label;
+                labelText = [...textContainer.childNodes]
+                    .filter((node) => node.nodeType === 3 && node.textContent.trim())[0]
+                    .textContent.trim();
             }
         }
 

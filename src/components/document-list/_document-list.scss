@@ -161,7 +161,7 @@
 
     &__item-description {
         margin-bottom: 0;
-        max-width: 660px; // Equivalent to 8 Columns
+        max-width: var(--ons-reading-width);
 
         p:last-of-type {
             margin-bottom: 0;
