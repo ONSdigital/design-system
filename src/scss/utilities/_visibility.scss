@@ -1,4 +1,4 @@
-.ons-u-hidden {
+@include bp-suffix('ons-u-hidden', $create-between-breakpoints: true) {
     display: none !important;
     visibility: hidden;
 }
