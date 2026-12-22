@@ -1,5 +1,5 @@
 import { renderComponent, setTestPage } from '../../tests/helpers/rendering';
-import { EXAMPLE_HEADER_SEARCH_AND_MENU_LINKS } from './_test-examples';
+import { EXAMPLE_HEADER_LANGUAGE_CONFIG, EXAMPLE_HEADER_SEARCH_AND_MENU_LINKS } from './_test-examples';
 import { getNodeAttributes, setViewport } from '../../tests/helpers/puppeteer';
 
 describe('script: header', () => {
@@ -140,6 +140,36 @@ describe('script: header', () => {
         it('then the navigation menu aria-hidden attribute is set to true', async () => {
             const isAriaHiddenTrue = await page.$eval('.ons-header-nav-menu', (el) => el.getAttribute('aria-hidden') === 'true');
             expect(isAriaHiddenTrue).toBe(true);
+        });
+    });
+
+    describe('when JavaScript is disabled', () => {
+        let originalViewport;
+
+        beforeEach(async () => {
+            originalViewport = page.viewport();
+            const header = renderComponent('header', { ...EXAMPLE_HEADER_SEARCH_AND_MENU_LINKS, ...EXAMPLE_HEADER_LANGUAGE_CONFIG });
+            await page.setJavaScriptEnabled(false);
+            await setTestPage('/test', header);
+        });
+
+        afterEach(async () => {
+            await page.setJavaScriptEnabled(true);
+            await setViewport(page, originalViewport);
+        });
+
+        it('shows the language link in the header on desktop', async () => {
+            await page.setViewport({ width: 1280, height: 900 });
+            const languageLink = await page.$('.ons-header__language a');
+
+            expect(await languageLink?.isVisible()).toBe(true);
+        });
+
+        it('shows the language link in the menu panel on mobile', async () => {
+            await page.setViewport({ width: 375, height: 900 });
+            const languageLink = await page.$('.ons-header-nav-menu__language a');
+
+            expect(await languageLink?.isVisible()).toBe(true);
         });
     });
 });

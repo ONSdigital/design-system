@@ -15,6 +15,7 @@
                             class="ons-breadcrumbs__item{{ ' ' + item.itemClasses if item.itemClasses else '' }}"
                             id="breadcrumb-{{ loop.index }}"
                         >
+                            {#- Let chevron margins, not template whitespace, space the inline items. -#}
                             <a
                                 class="ons-breadcrumbs__link{{ ' ' + item.linkClasses if item.linkClasses else '' }}"
                                 href="{% if not isDesignSystemExample %}{{ item.url }}{% else %}#0{% endif %}"

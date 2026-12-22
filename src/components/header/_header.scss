@@ -66,14 +66,6 @@
         }
     }
 
-    &__language {
-        display: none;
-
-        .ons-js-enabled & {
-            display: block;
-        }
-    }
-
     // Modifier - variants
     &--description {
         .ons-header {

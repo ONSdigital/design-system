@@ -122,6 +122,23 @@ describe('macro: label', () => {
         expect($('.ons-label').text().trim().startsWith('Example label text')).toBe(true);
     });
 
+    it.each([['checkbox'], ['radio']])('wraps the provided `text` in a text element when "%s" `inputType` is provided', (inputType) => {
+        const $ = cheerio.load(
+            renderComponent('label', {
+                ...EXAMPLE_LABEL,
+                inputType,
+            }),
+        );
+
+        expect($('label .ons-js-label-text').text()).toBe('Example label text');
+    });
+
+    it('does not wrap the provided `text` in a text element when `inputType` is not provided', () => {
+        const $ = cheerio.load(renderComponent('label', EXAMPLE_LABEL));
+
+        expect($('.ons-js-label-text').length).toBe(0);
+    });
+
     describe('description element', () => {
         it.each([
             ['when the `inputType` parameter is not provided', EXAMPLE_LABEL_WITH_DESCRIPTION],
