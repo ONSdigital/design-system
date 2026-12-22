@@ -590,11 +590,11 @@ describe('macro: input', () => {
 
         it('renders character limit component', () => {
             const faker = templateFaker();
-            const charCheckLimitSpy = faker.spy('char-check-limit');
+            const inputLimitSpy = faker.spy('input-check-limit');
 
             faker.renderComponent('input', EXAMPLE_INPUT_WITH_CHARACTER_LIMIT);
 
-            expect(charCheckLimitSpy.occurrences).toContainEqual({
+            expect(inputLimitSpy.occurrences).toContainEqual({
                 id: 'example-id-check',
                 limit: 200,
                 variant: 'char',

@@ -188,11 +188,11 @@ describe('macro: textarea', () => {
 
     it('does not render character limit component when not specified', () => {
         const faker = templateFaker();
-        const charCheckLimitSpy = faker.spy('char-check-limit');
+        const inputLimitSpy = faker.spy('input-check-limit');
 
         faker.renderComponent('textarea', EXAMPLE_TEXTAREA);
 
-        expect(charCheckLimitSpy.occurrences.length).toBe(0);
+        expect(inputLimitSpy.occurrences.length).toBe(0);
     });
 
     it('renders field component', () => {
@@ -241,11 +241,11 @@ describe('macro: textarea', () => {
 
         it('renders character check limit component', () => {
             const faker = templateFaker();
-            const charCheckLimitSpy = faker.spy('char-check-limit');
+            const inputLimitSpy = faker.spy('input-check-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_CHARACTER_LIMIT);
 
-            expect(charCheckLimitSpy.occurrences).toContainEqual({
+            expect(inputLimitSpy.occurrences).toContainEqual({
                 id: 'example-id-check',
                 limit: 200,
                 charCountSingular: 'You have {x} character remaining',
@@ -283,11 +283,11 @@ describe('macro: textarea', () => {
 
         it('renders char check limit component which counts words instead of characters', () => {
             const faker = templateFaker();
-            const charCheckLimitSpy = faker.spy('char-check-limit');
+            const inputLimitSpy = faker.spy('input-check-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_WORD_LIMIT);
 
-            expect(charCheckLimitSpy.occurrences).toContainEqual({
+            expect(inputLimitSpy.occurrences).toContainEqual({
                 id: 'example-id-check',
                 limit: 5,
                 variant: 'word',
@@ -302,11 +302,11 @@ describe('macro: textarea', () => {
     describe('with character check and word check', () => {
         it('only renders char check limit component which counts characters', () => {
             const faker = templateFaker();
-            const charCheckLimitSpy = faker.spy('char-check-limit');
+            const inputLimitSpy = faker.spy('input-check-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_WORD_LIMIT);
 
-            expect(charCheckLimitSpy.occurrences).toContainEqual({
+            expect(inputLimitSpy.occurrences).toContainEqual({
                 id: 'example-id-check',
                 limit: 5,
                 variant: 'word',

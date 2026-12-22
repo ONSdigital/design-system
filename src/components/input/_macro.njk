@@ -1,6 +1,6 @@
 {% macro onsInput(params) %}
     {% from "components/mutually-exclusive/_macro.njk" import onsMutuallyExclusive %}
-    {% from "components/char-check-limit/_macro.njk" import onsCharLimit %}
+    {% from "components/input-check-limit/_macro.njk" import onsInputLimit %}
     {% from "components/field/_macro.njk" import onsField %}
     {% from "components/label/_macro.njk" import onsLabel %}
     {% from "components/button/_macro.njk" import onsButton %}
@@ -180,7 +180,7 @@
     {% if params.charCheckLimit and params.charCheckLimit.limit %}
         {% set charCheckField %}
             {%
-                call onsCharLimit({
+                call onsInputLimit({
                     "id": params.id ~ "-check",
                     "limit": params.charCheckLimit.limit,
                     "variant": "char",
