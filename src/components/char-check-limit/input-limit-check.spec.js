@@ -67,7 +67,7 @@ const EXAMPLE_INPUT_WITH_WORD_CHECK = {
     },
 };
 
-describe('script: character-check', () => {
+describe('script: input-limit-check', () => {
     describe('mode: basic', () => {
         beforeEach(async () => {
             await setTestPage('/test', renderComponent('input', EXAMPLE_INPUT_WITH_CHARACTER_CHECK));

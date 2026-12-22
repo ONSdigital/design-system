@@ -4,9 +4,9 @@ async function initialise() {
     const checkedInputs = [...document.querySelectorAll('.ons-js-char-check-input')];
 
     if (checkedInputs.length) {
-        const CharCheck = (await import('../char-check-limit/character-check')).default;
+        const InputLimitCheck = (await import('../char-check-limit/input-limit-check')).default;
 
-        checkedInputs.forEach((input) => new CharCheck(input));
+        checkedInputs.forEach((input) => new InputLimitCheck(input));
     }
 }
 

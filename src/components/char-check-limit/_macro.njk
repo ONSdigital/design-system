@@ -1,6 +1,6 @@
 {% macro onsCharLimit(params) %}
     <div class="ons-u-reading-width">
-        {% if params.variant == "check" %}
+        {% if params.variant == "char" %}
             {% set content = caller() %}
             <span class="ons-js-char-check-input">{{ content | safe }}</span>
         {% endif %}

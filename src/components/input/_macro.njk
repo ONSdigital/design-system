@@ -21,6 +21,7 @@
     {% set exclusiveClass = " ons-js-exclusive-group-item" if params.mutuallyExclusive %}
     {% set inputPlaceholder = " ons-input--placeholder" if params.accessiblePlaceholder %}
 
+
     {% set input %}
         <input
             type="{{ type }}"
@@ -66,6 +67,7 @@
             </p>
         {% endif %}
     {% endset %}
+
 
     {% set field %}
         {% if (not params.accessiblePlaceholder or params.label.description) and (params.label and params.label.text) %}
@@ -130,6 +132,7 @@
 
                 {{ input | safe }}
 
+
                 {%- set buttonLabel -%}
                     {%- if params.searchButton.visuallyHideButtonText == true -%}
                         <span class="ons-u-vh">{{ params.searchButton.text }}</span>
@@ -180,7 +183,7 @@
                 call onsCharLimit({
                     "id": params.id ~ "-check",
                     "limit": params.charCheckLimit.limit,
-                    "variant": "check",
+                    "variant": "char",
                     "charCountSingular": params.charCheckLimit.charCountSingular,
                     "charCountPlural": params.charCheckLimit.charCountPlural,
                     "charCountOverLimitSingular": params.charCheckLimit.charCountOverLimitSingular,

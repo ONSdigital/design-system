@@ -4,7 +4,7 @@ const attrMessageCheckRef = 'data-message-check-ref';
 const attrMessageCheckVal = 'data-message-check-num';
 const countType = 'data-count-type';
 
-export default class CharCheck {
+export default class InputLimitCheck {
     constructor(context) {
         this.tagName = context.tagName;
 
@@ -79,7 +79,7 @@ export default class CharCheck {
 
     setShowMessage(remaining) {
         if (this.tagName.toLowerCase() === 'textarea') {
-            // Always display the remaining character message for textarea
+            // Always display the remaining count for textarea
             this.checkElement.classList['remove']('ons-u-d-no');
         } else {
             this.checkElement.classList[(remaining < this.checkVal && remaining > 0) || remaining < 0 ? 'remove' : 'add']('ons-u-d-no');

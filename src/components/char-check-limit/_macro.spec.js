@@ -44,13 +44,13 @@ describe('FOR: Macro: CharCheckLimit', () => {
     });
 
     describe('GIVEN: Params: variant', () => {
-        describe('WHEN: variant is set to check', () => {
+        describe('WHEN: variant is set to char', () => {
             const $ = cheerio.load(
                 renderComponent(
                     'char-check-limit',
                     {
                         ...EXAMPLE_CHAR_CHECK_LIMIT,
-                        variant: 'check',
+                        variant: 'char',
                     },
                     ['<p>Test content.</p>'],
                 ),
@@ -138,13 +138,13 @@ describe('FOR: Macro: CharCheckLimit', () => {
             });
         });
 
-        describe('WHEN: character and word count messages are provided and variant is set to check', () => {
+        describe('WHEN: character and word count messages are provided and variant is set to char', () => {
             const $ = cheerio.load(
                 renderComponent(
                     'char-check-limit',
                     {
                         ...EXAMPLE_CHAR_WORD_CHECK_LIMIT_MESSAGES,
-                        variant: 'check',
+                        variant: 'char',
                     },
                     ['<p>Test content.</p>'],
                 ),
