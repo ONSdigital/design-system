@@ -188,7 +188,7 @@ describe('macro: textarea', () => {
 
     it('does not render character limit component when not specified', () => {
         const faker = templateFaker();
-        const inputLimitSpy = faker.spy('input-check-limit');
+        const inputLimitSpy = faker.spy('input-limit');
 
         faker.renderComponent('textarea', EXAMPLE_TEXTAREA);
 
@@ -241,7 +241,7 @@ describe('macro: textarea', () => {
 
         it('renders character check limit component', () => {
             const faker = templateFaker();
-            const inputLimitSpy = faker.spy('input-check-limit');
+            const inputLimitSpy = faker.spy('input-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_CHARACTER_LIMIT);
 
@@ -283,7 +283,7 @@ describe('macro: textarea', () => {
 
         it('renders char check limit component which counts words instead of characters', () => {
             const faker = templateFaker();
-            const inputLimitSpy = faker.spy('input-check-limit');
+            const inputLimitSpy = faker.spy('input-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_WORD_LIMIT);
 
@@ -302,7 +302,7 @@ describe('macro: textarea', () => {
     describe('with character check and word check', () => {
         it('only renders char check limit component which counts characters', () => {
             const faker = templateFaker();
-            const inputLimitSpy = faker.spy('input-check-limit');
+            const inputLimitSpy = faker.spy('input-limit');
 
             faker.renderComponent('textarea', EXAMPLE_TEXTAREA_WITH_WORD_LIMIT);
 

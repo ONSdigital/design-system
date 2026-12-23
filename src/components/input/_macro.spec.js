@@ -590,7 +590,7 @@ describe('macro: input', () => {
 
         it('renders character limit component', () => {
             const faker = templateFaker();
-            const inputLimitSpy = faker.spy('input-check-limit');
+            const inputLimitSpy = faker.spy('input-limit');
 
             faker.renderComponent('input', EXAMPLE_INPUT_WITH_CHARACTER_LIMIT);
 

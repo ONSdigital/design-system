@@ -15,9 +15,6 @@
     "image": {
         "macroName": "onsImage"
     },
-    "input-check-limit": {
-        "macroName": "onsInputLimit"
-    },
     "list": {
         "macroName": "onsList"
     },

@@ -14,20 +14,20 @@ describe('FOR: Macro: InputLimit', () => {
             const children = ['<input id="legacy-input">'];
             const legacyOutput = renderComponent('char-check-limit', params, children);
 
-            expect(legacyOutput).toBe(renderComponent('input-check-limit', params, children));
+            expect(legacyOutput).toBe(renderComponent('input-limit', params, children));
             const $ = cheerio.load(legacyOutput);
             expect($('.ons-js-char-check-input #legacy-input')).toHaveLength(1);
             expect($('.ons-input__limit').attr('data-count-type')).toBe('char');
         });
 
         test.each([EXAMPLE_CHAR_CHECK_LIMIT, EXAMPLE_WORD_CHECK_LIMIT])('preserves the unwrapped count readout', (params) => {
-            expect(renderComponent('char-check-limit', params)).toBe(renderComponent('input-check-limit', params));
+            expect(renderComponent('char-check-limit', params)).toBe(renderComponent('input-limit', params));
         });
     });
 
     describe('GIVEN: Params: Required', () => {
         describe('WHEN: required params are provided', () => {
-            const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_CHAR_CHECK_LIMIT));
+            const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_CHAR_CHECK_LIMIT));
 
             test('THEN: passes jest-axe checks', async () => {
                 const results = await axe($.html());
@@ -64,7 +64,7 @@ describe('FOR: Macro: InputLimit', () => {
         describe('WHEN: variant is set to char', () => {
             const $ = cheerio.load(
                 renderComponent(
-                    'input-check-limit',
+                    'input-limit',
                     {
                         ...EXAMPLE_CHAR_CHECK_LIMIT,
                         variant: 'char',
@@ -88,7 +88,7 @@ describe('FOR: Macro: InputLimit', () => {
         });
 
         describe('WHEN: variant is set to word', () => {
-            const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_WORD_CHECK_LIMIT));
+            const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_WORD_CHECK_LIMIT));
 
             test('THEN: passes jest-axe checks', async () => {
                 const results = await axe($.html());
@@ -100,22 +100,22 @@ describe('FOR: Macro: InputLimit', () => {
             });
 
             test('THEN: has the data attribute which defines wordCountPlural', () => {
-                const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_WORD_CHECK_LIMIT));
+                const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_WORD_CHECK_LIMIT));
                 expect($('.ons-input__limit').attr('data-message-plural')).toBe('You have {x} words remaining');
             });
 
             test('THEN: has the data attribute which defines wordCountSingular', () => {
-                const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_WORD_CHECK_LIMIT));
+                const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_WORD_CHECK_LIMIT));
                 expect($('.ons-input__limit').attr('data-message-singular')).toBe('You have {x} word remaining');
             });
 
             test('THEN: has the data attribute which defines wordCountOverLimitPlural', () => {
-                const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_WORD_CHECK_LIMIT));
+                const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_WORD_CHECK_LIMIT));
                 expect($('.ons-input__limit').attr('data-message-over-limit-plural')).toBe('You have {x} words too many');
             });
 
             test('THEN: has the data attribute which defines wordCountOverLimitSingular', () => {
-                const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_WORD_CHECK_LIMIT));
+                const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_WORD_CHECK_LIMIT));
                 expect($('.ons-input__limit').attr('data-message-over-limit-singular')).toBe('You have {x} word too many');
             });
         });
@@ -123,7 +123,7 @@ describe('FOR: Macro: InputLimit', () => {
 
     describe('GIVEN: Params: Character and Word count messages', () => {
         describe('WHEN: character and word count messages are provided', () => {
-            const $ = cheerio.load(renderComponent('input-check-limit', EXAMPLE_CHAR_WORD_CHECK_LIMIT_MESSAGES));
+            const $ = cheerio.load(renderComponent('input-limit', EXAMPLE_CHAR_WORD_CHECK_LIMIT_MESSAGES));
 
             test('THEN: passes jest-axe checks', async () => {
                 const results = await axe($.html());
@@ -158,7 +158,7 @@ describe('FOR: Macro: InputLimit', () => {
         describe('WHEN: character and word count messages are provided and variant is set to char', () => {
             const $ = cheerio.load(
                 renderComponent(
-                    'input-check-limit',
+                    'input-limit',
                     {
                         ...EXAMPLE_CHAR_WORD_CHECK_LIMIT_MESSAGES,
                         variant: 'char',
@@ -199,7 +199,7 @@ describe('FOR: Macro: InputLimit', () => {
 
         describe('WHEN: character and word count messages are provided and variant is set to word', () => {
             const $ = cheerio.load(
-                renderComponent('input-check-limit', {
+                renderComponent('input-limit', {
                     ...EXAMPLE_CHAR_WORD_CHECK_LIMIT_MESSAGES,
                     variant: 'word',
                 }),
