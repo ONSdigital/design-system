@@ -1,6 +1,4 @@
-**Deprecated:** Use [`onsInputLimit`](../input-limit/_macro-options.md) from `components/input-limit/_macro.njk` instead of `onsCharLimit` from `components/char-check-limit/_macro.njk`.
-
-When migrating, replace `variant: 'check'` with `variant: 'char'`. Leave `variant: 'word'` unchanged, and continue to omit `variant` if you only need the character count readout without wrapping the input. If you import `character-check.js` directly, switch to `components/input-limit/input-limit-check.js`.
+## DEPRECATED
 
 | Name                       | Type    | Required                          | Description                                                                                                                                                                                        |
 | -------------------------- | ------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
