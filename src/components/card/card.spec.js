@@ -16,8 +16,8 @@ function renderHeadlineSet(cards, figureAlignment, rounded = false) {
     </div>`;
 }
 
-function renderCardSet(wide, figureAlignment, withList = true, rounded = false, useParent = false) {
-    const cards = Array.from({ length: 5 }, (_, index) => ({
+function renderCardSet(wide, figureAlignment, withList = true, rounded = false, useParent = false, count = 5) {
+    const cards = Array.from({ length: count }, (_, index) => ({
         ...EXAMPLE_CARD_FEATURE_VARIANT,
         title: {
             text: index === 1 ? 'A longer headline that wraps across multiple lines' : `Headline ${index + 1}`,
@@ -67,6 +67,158 @@ async function cardState() {
 describe('Headline figure cards', () => {
     afterEach(async () => {
         await jestPuppeteer.resetPage();
+    });
+
+    it.each([
+        [false, false],
+        [false, true],
+        [true, false],
+        [true, true],
+    ])('uses complete rows at container-width transitions (wide: %s, parent macro: %s)', async (wide, useParent) => {
+        await setViewport(page, { width: 1800, height: 1100 });
+        await setTestPage('/test', [1, 2, 3, 4].map((count) => renderCardSet(wide, undefined, true, false, useParent, count)).join(''));
+        await page.evaluate(() => document.fonts.ready);
+
+        for (const width of [280, 647, 648, 649, 819, 820, 821, 991, 992, 993, 1335, 1336, 1337]) {
+            const layouts = await page.$$eval(
+                '.ons-container',
+                (containers, width) =>
+                    containers.map((container) => {
+                        container.style.maxWidth = 'none';
+                        container.style.width = `${width}px`;
+                        container.style.padding = '0';
+                        const set = container.querySelector('.ons-card-set--headline-figures');
+                        const cards = Array.from(set.querySelectorAll(':scope > .ons-grid__col > .ons-card'));
+                        const rows = [];
+                        for (const card of cards) {
+                            const rect = card.getBoundingClientRect();
+                            const figure = card.querySelector('.ons-card__figure').getBoundingClientRect();
+                            let row = rows.find((row) => Math.abs(row.top - rect.top) < 1);
+                            if (!row) {
+                                row = { top: rect.top, cards: [] };
+                                rows.push(row);
+                            }
+                            row.cards.push({
+                                left: rect.left,
+                                right: rect.right,
+                                width: rect.width,
+                                bottom: rect.bottom,
+                                figureTop: figure.top,
+                            });
+                        }
+                        return {
+                            rows,
+                            overflows: set.scrollWidth > set.clientWidth,
+                        };
+                    }),
+                width,
+            );
+
+            const columns = [1, width >= 648 ? 2 : 1, width >= 819.2 ? 3 : 1, width >= 1336 ? 4 : width >= 648 ? 2 : 1];
+            layouts.forEach(({ rows, overflows }, index) => {
+                expect(rows.map((row) => row.cards.length)).toEqual(Array((index + 1) / columns[index]).fill(columns[index]));
+                expect({ width, count: index + 1, overflows }).toEqual({ width, count: index + 1, overflows: false });
+                for (const row of rows) {
+                    row.cards.forEach((card, cardIndex) => {
+                        expect(Math.abs(card.width - row.cards[0].width)).toBeLessThan(1);
+                        expect(Math.abs(card.bottom - row.cards[0].bottom)).toBeLessThan(1);
+                        expect(Math.abs(card.figureTop - row.cards[0].figureTop)).toBeLessThan(1);
+                        if (row.cards.length > 1) {
+                            expect(card.width).toBeGreaterThanOrEqual(index === 2 ? 246.4 : 304);
+                        }
+                        if (cardIndex > 0) {
+                            expect(Math.abs(card.left - row.cards[cardIndex - 1].right - (wide ? 40 : 32))).toBeLessThan(1);
+                        }
+                    });
+                }
+            });
+        }
+    });
+
+    it.each([
+        [false, 375, [1, 1, 1], [1, 1, 1, 1]],
+        [false, 700, [1, 1, 1], [2, 2]],
+        [false, 979, [1, 1, 1], [2, 2]],
+        [false, 980, [3], [2, 2]],
+        [false, 981, [3], [2, 2]],
+        [true, 979, [1, 1, 1], [2, 2]],
+        [true, 980, [3], [2, 2]],
+        [true, 981, [3], [2, 2]],
+        [false, 1200, [3], [2, 2]],
+        [true, 1600, [3], [2, 2]],
+    ])('avoids orphan tiles in page containers (wide: %s, viewport: %i)', async (wide, width, threeRows, fourRows) => {
+        await setViewport(page, { width, height: 1100 });
+        await setTestPage('/test', [2, 3, 4].map((count) => renderCardSet(wide, undefined, true, false, false, count)).join(''));
+        const rows = await page.$$eval('.ons-card-set--headline-figures', (sets) =>
+            sets.map((set) => {
+                const rows = [];
+                for (const card of set.querySelectorAll(':scope > .ons-grid__col > .ons-card')) {
+                    const top = card.getBoundingClientRect().top;
+                    const row = rows.find((row) => Math.abs(row.top - top) < 1);
+                    if (row) {
+                        row.count++;
+                    } else {
+                        rows.push({ top, count: 1 });
+                    }
+                }
+                return rows.map((row) => row.count);
+            }),
+        );
+
+        expect(rows).toEqual([width === 375 ? [1, 1] : [2], threeRows, fourRows]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    it.each([
+        [979, 1],
+        [980, 3],
+        [981, 3],
+    ])('shows the padded example with %i viewport width and %i columns', async (width, columns) => {
+        await setViewport(page, { width, height: 1100 });
+        await gotoTestPath('/components/card/example-card-set-with-headline-figures-long-content');
+        await page.evaluate(() => document.fonts.ready);
+        const tops = await page.$$eval('.ons-card', (cards) => cards.map((card) => card.getBoundingClientRect().top));
+        expect(tops.filter((top) => Math.abs(top - tops[0]) < 1)).toHaveLength(columns);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    it('uses four columns in a sufficiently wide full-width container', async () => {
+        await setViewport(page, { width: 1600, height: 1100 });
+        await setTestPage('/test', renderCardSet(false, undefined, true, false, true, 4));
+        await page.$eval('.ons-container', (container) => container.classList.add('ons-container--full-width'));
+
+        const layout = await page.$$eval('.ons-card', (cards) =>
+            cards.map((card) => {
+                const { top, width } = card.getBoundingClientRect();
+                return { top, width };
+            }),
+        );
+        expect(layout).toHaveLength(4);
+        for (const card of layout) {
+            expect(card.top).toBe(layout[0].top);
+            expect(card.width).toBeGreaterThanOrEqual(304);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    it('uses the nested set width rather than the outer set width', async () => {
+        await setViewport(page, { width: 1200, height: 1100 });
+        await setTestPage('/test', renderCardSet(false, undefined, true, false, false, 2));
+        const card = renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT);
+        await page.$eval(
+            '.ons-card__content',
+            (content, innerSet) => content.insertAdjacentHTML('beforeend', innerSet),
+            renderHeadlineSet([card, card, card]),
+        );
+
+        const layouts = await page.$$eval('.ons-card-set--headline-figures', (sets) =>
+            sets.map((set) =>
+                Array.from(set.querySelectorAll(':scope > .ons-grid__col > .ons-card'), (card) => card.getBoundingClientRect().top),
+            ),
+        );
+        expect(new Set(layouts[0]).size).toBe(1);
+        expect(new Set(layouts[1]).size).toBe(3);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
     it.each([
@@ -215,16 +367,16 @@ describe('Headline figure cards', () => {
         });
 
         it.each([
-            [true, 1920],
-            [false, 1600],
-            [true, 1600],
-            [false, 1000],
-            [true, 1000],
-            [false, 768],
-            [true, 768],
-            [false, 375],
-            [true, 375],
-        ])('demonstrates default alignment and content wrapping (long content: %s, width: %i)', async (longContent, width) => {
+            [true, 1920, 3],
+            [false, 1600, 3],
+            [true, 1600, 3],
+            [false, 1000, 3],
+            [true, 1000, 3],
+            [false, 768, 1],
+            [true, 768, 1],
+            [false, 375, 1],
+            [true, 375, 1],
+        ])('demonstrates default alignment and content wrapping (long content: %s, width: %i)', async (longContent, width, columns) => {
             await setViewport(page, { width, height: 1100 });
             await gotoTestPath(`/components/card/example-card-set-with-headline-figures${longContent ? '-long-content' : ''}`);
             await page.evaluate(() => document.fonts.ready);
@@ -265,22 +417,20 @@ describe('Headline figure cards', () => {
             if (longContent && width >= 1600) {
                 expect(layout[2].titleLines).toBeCloseTo(3, 1);
             }
-            if (width >= 980) {
-                const firstRow = layout.filter((card) => Math.abs(card.top - layout[0].top) < 1);
-                expect(firstRow.length).toBeGreaterThan(1);
-                for (const card of firstRow) {
-                    expect(Math.abs(card.figureTop - layout[0].figureTop)).toBeLessThan(1);
-                }
-                if (longContent) {
-                    expect(layout[1].bodyTop - layout[0].bodyTop).toBeGreaterThan(1);
-                }
+            const firstRow = layout.filter((card) => Math.abs(card.top - layout[0].top) < 1);
+            expect(firstRow).toHaveLength(columns);
+            for (const card of firstRow) {
+                expect(Math.abs(card.figureTop - layout[0].figureTop)).toBeLessThan(1);
+            }
+            if (longContent && columns > 1) {
+                expect(layout[1].bodyTop - layout[0].bodyTop).toBeGreaterThan(1);
             }
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         });
 
         it.each([
             [1920, 3],
-            [1000, 2],
+            [1000, 3],
             [768, 1],
             [375, 1],
         ])('demonstrates bottom-aligned rounded tiles at width %i', async (width, columns) => {
