@@ -63,8 +63,8 @@ The previous per-card `figureAlignment` and `rounded` options, and `ons-card--fi
 
 ### Examples
 
-- [Default](example-card-set-with-headline-figures.html): manual layout with short content.
-- [Long content](example-card-set-with-headline-figures-long-content.html): manual layout with wrapping headings, figures and text.
+- [Manual grid layout](example-card-set-with-headline-figures.html): short content using `onsCard` and grid wrappers.
+- [Long content](example-card-set-with-headline-figures-long-content.html): parent macro with wrapping headings, figures and text.
 - [Long content without horizontal preview padding](example-card-set-with-headline-figures-full-page.html): the same tiles with only the page container gutters.
 - [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both flags.
 
