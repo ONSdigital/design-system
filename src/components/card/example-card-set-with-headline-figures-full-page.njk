@@ -1,0 +1,17 @@
+---
+title: 'Example: Headline figures without horizontal preview padding'
+layout: ~
+---
+
+{% extends "layout/_template.njk" %}
+{%
+    set pageConfig = {
+        "title": 'Headline figures'
+    }
+%}
+
+{% block body %}
+    <main class="ons-container ons-container--wide ons-u-pt-xl">
+        {% include "components/card/_example-headline-figures-long-content.njk" %}
+    </main>
+{% endblock %}
