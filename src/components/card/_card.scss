@@ -77,11 +77,18 @@
 .ons-grid-flex-gap.ons-card-set--headline-figures {
     $tile-min-width: 19rem;
     $three-tile-min-width: 15.4rem;
-    $tile-max-gutter: math.max($grid-gutter-mobile, $grid-gutter-tablet, $grid-gutter-standard, $grid-gutter-wide);
+    $tile-mobile-gap: 1rem;
+    $tile-max-gutter: math.max($tile-mobile-gap, $grid-gutter-tablet, $grid-gutter-standard, $grid-gutter-wide);
+
+    --ons-headline-tile-gap: #{$tile-mobile-gap};
 
     display: grid;
     row-gap: 0;
     grid-template-columns: 1fr;
+
+    @include mq(m) {
+        --ons-headline-tile-gap: var(--ons-grid-gutter);
+    }
 
     @include mq(l) {
         grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
@@ -95,12 +102,8 @@
         display: grid;
         grid-row: span 2;
         grid-template-rows: subgrid;
-        margin: 0 0 1rem;
+        margin: 0 0 var(--ons-headline-tile-gap);
         padding: 1rem;
-
-        @include mq(m) {
-            margin-bottom: var(--ons-grid-gutter);
-        }
 
         @include mq(l) {
             padding: 1.5rem;
@@ -112,7 +115,7 @@
             container: ons-headline-figures / inline-size;
             grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
             // Unused tracks must not force a narrow, stacked set to overflow.
-            column-gap: min(var(--ons-grid-gutter), #{math.percentage(math.div(1, $count))});
+            column-gap: min(var(--ons-headline-tile-gap), #{math.percentage(math.div(1, $count))});
 
             > .ons-grid__col > .ons-card--feature {
                 grid-column: 1 / -1;

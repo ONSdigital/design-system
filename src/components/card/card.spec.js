@@ -170,6 +170,32 @@ describe('Headline figure cards', () => {
     });
 
     it.each([
+        [2, 684, 16, true],
+        [4, 696, 16, false],
+        [2, 740, 32, true],
+    ])('keeps a gap in a %i-tile set at a %ipx viewport', async (count, width, gap, useParent) => {
+        await setViewport(page, { width, height: 509 });
+        await setTestPage('/test', renderCardSet(true, 'bottom', true, true, useParent, count));
+
+        const tiles = await page.$$eval('.ons-card', (cards) =>
+            cards.map((card) => {
+                const { left, right, top, bottom } = card.getBoundingClientRect();
+                return { left, right, top, bottom };
+            }),
+        );
+
+        expect(tiles).toHaveLength(count);
+        for (let index = 0; index < count; index += 2) {
+            const [left, right] = tiles.slice(index, index + 2);
+            expect(right.top).toBeCloseTo(left.top);
+            expect(right.left - left.right).toBeCloseTo(gap);
+            if (index > 0) {
+                expect(left.top - tiles[index - 2].bottom).toBeCloseTo(gap);
+            }
+        }
+    });
+
+    it.each([
         [979, 1],
         [980, 3],
         [981, 3],

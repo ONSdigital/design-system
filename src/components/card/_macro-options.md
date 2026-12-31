@@ -67,7 +67,7 @@ The previous per-card `figureAlignment` and `rounded` options, and `ons-card--fi
 - [Long content](example-card-set-with-headline-figures-long-content.html): parent macro with wrapping headings, figures and text.
 - [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both flags.
 
-Sets use responsive gutters and a `1rem` vertical gap on mobile. Two or three tiles stack when there is not enough space; three tiles also stack below a viewport width of `980px`. Four tiles display in pairs before stacking. Sets of five or more wrap automatically.
+Sets use responsive gutters, with a `1rem` gap between tiles on mobile, including when they sit side by side. Two or three tiles stack when there is not enough space; three tiles also stack below a viewport width of `980px`. Four tiles display in pairs before stacking. Sets of five or more wrap automatically.
 
 ## Feature card links
 
