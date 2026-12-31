@@ -12,6 +12,50 @@ import {
     EXAMPLE_CARD_FEATURE_VARIANT,
 } from './_test_examples';
 
+describe('FOR: Macro: Headline figures', () => {
+    const cards = [
+        { ...EXAMPLE_CARD_FEATURE_VARIANT, title: { ...EXAMPLE_CARD_FEATURE_VARIANT.title, id: 'headline-1' } },
+        {
+            ...EXAMPLE_CARD_WITH_IMAGE,
+            title: { ...EXAMPLE_CARD_WITH_IMAGE.title, id: 'headline-2' },
+            body: { figure: '24.8 million', text: 'Households', id: 'headline-text-2', itemsList: EXAMPLE_CARD_WITH_LIST.body.itemsList },
+        },
+    ];
+
+    test('THEN: it generates the existing grid wrappers and delegates unchanged card content', async () => {
+        const $ = cheerio.load(renderComponent('card/headline-figures', { cards }));
+        const set = $('.ons-card-set--headline-figures');
+
+        expect(set.hasClass('ons-grid')).toBe(true);
+        expect(set.hasClass('ons-grid-flex-gap')).toBe(true);
+        expect(set.hasClass('ons-card-set--figure-bottom')).toBe(false);
+        expect(set.hasClass('ons-card-set--rounded')).toBe(false);
+        expect($('.ons-container')).toHaveLength(0);
+        expect(set.children('.ons-grid__col.ons-grid__col--flex-col')).toHaveLength(cards.length);
+
+        cards.forEach((card, index) => {
+            const manual = cheerio.load(renderComponent('card', { ...card, variant: 'feature' }));
+            expect(set.children().eq(index).children('.ons-card').prop('outerHTML')).toBe(manual('.ons-card').prop('outerHTML'));
+        });
+        expect(await axe($.html())).toHaveNoViolations();
+    });
+
+    it.each([
+        [false, false],
+        [false, true],
+        [true, false],
+        [true, true],
+    ])('THEN: it applies independent flags only to the set (bottom aligned: %s, rounded: %s)', (bottomAligned, rounded) => {
+        const $ = cheerio.load(renderComponent('card/headline-figures', { cards, bottomAligned, rounded }));
+        const set = $('.ons-card-set--headline-figures');
+
+        expect(set.hasClass('ons-card-set--figure-bottom')).toBe(bottomAligned);
+        expect(set.hasClass('ons-card-set--rounded')).toBe(rounded);
+        expect($('.ons-card--figure-bottom, .ons-card--rounded')).toHaveLength(0);
+        expect($('.ons-card--feature')).toHaveLength(cards.length);
+    });
+});
+
 describe('FOR: Macro: Card', () => {
     describe('GIVEN: Params: required', () => {
         describe('WHEN: all required params are provided', () => {
@@ -88,6 +132,12 @@ describe('FOR: Macro: Card', () => {
         describe('WHEN: url is provided', () => {
             test('THEN: renders the title with the provided url', () => {
                 expect($('.ons-card__link').attr('href')).toBe('http://example.com');
+            });
+
+            test('THEN: standard cards keep title-only links', () => {
+                expect($('.ons-card').hasClass('ons-card--linked')).toBe(false);
+                expect($('.ons-card__heading, .ons-card__content')).toHaveLength(0);
+                expect($('.ons-card__figure').next().hasClass('ons-card__body')).toBe(true);
             });
         });
         describe('WHEN: subtitle is provided', () => {
@@ -173,12 +223,82 @@ describe('FOR: Macro: Card', () => {
         });
     });
 
+    describe('GIVEN: legacy per-card presentation params', () => {
+        test('THEN: they do not add alignment or rounding modifiers', () => {
+            const $ = cheerio.load(renderComponent('card', { ...EXAMPLE_CARD_FEATURE_VARIANT, figureAlignment: 'bottom', rounded: true }));
+
+            expect($('.ons-card').hasClass('ons-card--figure-bottom')).toBe(false);
+            expect($('.ons-card').hasClass('ons-card--rounded')).toBe(false);
+        });
+    });
+
     describe('GIVEN: Params: variant', () => {
         describe('WHEN: variant is set to feature', () => {
             const $ = cheerio.load(renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT));
 
             test('THEN: it renders the card with the feature modifier class', () => {
                 expect($('.ons-card').hasClass('ons-card--feature')).toBe(true);
+            });
+
+            test('THEN: linked feature cards have one native title link and a tile interaction modifier', async () => {
+                expect($('.ons-card').hasClass('ons-card--linked')).toBe(true);
+                expect($('.ons-card a').length).toBe(1);
+                expect($('.ons-card__link').text().trim()).toBe('Feature card title');
+                expect(await axe($.html())).toHaveNoViolations();
+            });
+
+            test('THEN: feature cards without a title URL stay non-interactive', () => {
+                const $unlinked = cheerio.load(renderComponent('card', { ...EXAMPLE_CARD, variant: 'feature' }));
+
+                expect($unlinked('.ons-card').hasClass('ons-card--linked')).toBe(false);
+                expect($unlinked('a').length).toBe(0);
+            });
+
+            test('THEN: it groups the title and subtitle before the headline figure', () => {
+                expect(
+                    $('.ons-card__heading')
+                        .children()
+                        .map((_, element) => element.attribs.class)
+                        .get(),
+                ).toEqual(['ons-card__link', 'ons-card__subtitle ons-u-fs-s ons-u-mt-2xs']);
+                expect($('.ons-card__heading').next().hasClass('ons-card__content')).toBe(true);
+                expect($('.ons-card__content').children().get()).toEqual($('.ons-card__figure, .ons-card__body').get());
+            });
+
+            test('THEN: it groups the figure and its supporting text', () => {
+                const $topAligned = cheerio.load(renderComponent('card', EXAMPLE_CARD_FEATURE_VARIANT));
+
+                expect(
+                    $topAligned('.ons-card__content')
+                        .children()
+                        .map((_, element) => element.attribs.class)
+                        .get(),
+                ).toEqual(['ons-card__figure ons-u-fs-3xl ons-u-fw-b ons-u-mb-no', 'ons-card__body']);
+                expect($topAligned('.ons-card__heading').next().hasClass('ons-card__content')).toBe(true);
+            });
+
+            test('THEN: cards without a figure keep the original body markup', () => {
+                const $noFigure = cheerio.load(renderComponent('card', { ...EXAMPLE_CARD, variant: 'feature' }));
+
+                expect($noFigure('.ons-card__content').length).toBe(0);
+                expect($noFigure('.ons-card__heading').length).toBe(0);
+                expect($noFigure('.ons-card__body').parent().hasClass('ons-card')).toBe(true);
+            });
+
+            test('THEN: it keeps the optional list with its supporting text', () => {
+                const $withList = cheerio.load(
+                    renderComponent('card', {
+                        ...EXAMPLE_CARD_FEATURE_VARIANT,
+                        body: {
+                            ...EXAMPLE_CARD_FEATURE_VARIANT.body,
+                            itemsList: EXAMPLE_CARD_WITH_LIST.body.itemsList,
+                        },
+                    }),
+                );
+
+                expect($withList('.ons-card__content > .ons-card__body').next('ul')).toHaveLength(1);
+                expect($withList('.ons-card__content > ul li')).toHaveLength(2);
+                expect($withList('.ons-card__content > .ons-card__figure')).toHaveLength(1);
             });
         });
     });
