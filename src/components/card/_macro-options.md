@@ -65,7 +65,6 @@ The previous per-card `figureAlignment` and `rounded` options, and `ons-card--fi
 
 - [Manual grid layout](example-card-set-with-headline-figures.html): short content using `onsCard` and grid wrappers.
 - [Long content](example-card-set-with-headline-figures-long-content.html): parent macro with wrapping headings, figures and text.
-- [Long content without horizontal preview padding](example-card-set-with-headline-figures-full-page.html): the same tiles with only the page container gutters.
 - [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both flags.
 
 Sets use responsive gutters and a `1rem` vertical gap on mobile. Two or three tiles stack when there is not enough space; three tiles also stack below a viewport width of `980px`. Four tiles display in pairs before stacking. Sets of five or more wrap automatically.

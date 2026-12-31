@@ -173,7 +173,7 @@ describe('Headline figure cards', () => {
         [979, 1],
         [980, 3],
         [981, 3],
-    ])('shows the padded example with %i viewport width and %i columns', async (width, columns) => {
+    ])('shows the long-content example with %i viewport width and %i columns', async (width, columns) => {
         await setViewport(page, { width, height: 1100 });
         await gotoTestPath('/components/card/example-card-set-with-headline-figures-long-content');
         await page.evaluate(() => document.fonts.ready);
@@ -361,43 +361,51 @@ describe('Headline figure cards', () => {
 
             expect(examples).toEqual([
                 '/components/card/example-card-set-with-headline-figures-bottom-aligned-rounded.html',
-                '/components/card/example-card-set-with-headline-figures-full-page.html',
                 '/components/card/example-card-set-with-headline-figures-long-content.html',
                 '/components/card/example-card-set-with-headline-figures.html',
             ]);
         });
 
         it.each([
-            [375, 279, 343],
-            [980, 820, 884],
-        ])('compares the padded and full-page examples at width %i', async (width, previewWidth, fullPageWidth) => {
+            ['', 375, 343, 16, 1],
+            ['-long-content', 375, 343, 16, 1],
+            ['-bottom-aligned-rounded', 375, 343, 16, 1],
+            ['', 979, 915, 32, 1],
+            ['-long-content', 979, 915, 32, 1],
+            ['-bottom-aligned-rounded', 979, 915, 32, 1],
+            ['', 980, 884, 48, 3],
+            ['-long-content', 980, 884, 48, 3],
+            ['-bottom-aligned-rounded', 980, 884, 48, 3],
+        ])('uses page gutters for the %s example at width %i', async (suffix, width, expectedWidth, expectedLeft, columns) => {
             await setViewport(page, { width, height: 1100 });
-            const examples = [];
-            for (const name of ['long-content', 'full-page']) {
-                await gotoTestPath(`/components/card/example-card-set-with-headline-figures-${name}`);
-                await page.evaluate(() => document.fonts.ready);
-                examples.push(
-                    await page.$eval('.ons-card-set--headline-figures', (set) => ({
-                        width: set.getBoundingClientRect().width,
-                        top: set.getBoundingClientRect().top,
-                        paddedPreview: set.closest('.ons-u-p-xl') !== null,
-                        hasPageHeaderOrTitle: document.querySelector('header, h1') !== null,
-                        cards: Array.from(set.querySelectorAll('.ons-card'), (card) => card.outerHTML),
-                        overflows: document.documentElement.scrollWidth > window.innerWidth,
-                    })),
-                );
-            }
+            await gotoTestPath(`/components/card/example-card-set-with-headline-figures${suffix}`);
+            await page.evaluate(() => document.fonts.ready);
 
-            expect(examples[0]).toMatchObject({ width: previewWidth, top: 32, paddedPreview: true, overflows: false });
-            expect(examples[1]).toMatchObject({
-                width: fullPageWidth,
+            const layout = await page.$eval('.ons-card-set--headline-figures', (set) => {
+                const rect = set.getBoundingClientRect();
+                const cards = Array.from(set.querySelectorAll(':scope > .ons-grid__col > .ons-card'));
+                return {
+                    width: rect.width,
+                    left: rect.left,
+                    top: rect.top,
+                    paddedPreview: set.closest('.ons-u-p-xl') !== null,
+                    hasPageHeaderOrTitle: document.querySelector('header, h1') !== null,
+                    cardCount: cards.length,
+                    firstRow: cards.filter((card) => Math.abs(card.getBoundingClientRect().top - rect.top) < 1).length,
+                    overflows: document.documentElement.scrollWidth > window.innerWidth,
+                };
+            });
+
+            expect(layout).toEqual({
+                width: expectedWidth,
+                left: expectedLeft,
                 top: 32,
                 paddedPreview: false,
                 hasPageHeaderOrTitle: false,
+                cardCount: 3,
+                firstRow: columns,
                 overflows: false,
             });
-            expect(examples[0].cards).toHaveLength(3);
-            expect(examples[1].cards).toEqual(examples[0].cards);
         });
 
         it.each([
