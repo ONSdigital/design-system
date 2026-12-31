@@ -25,13 +25,13 @@ Use `onsHeadlineFigures` to render headline cards and their grid wrappers:
 | bottomAligned | boolean       | false    | Bottom-align all content groups. Defaults to `false` (top aligned).                                                          |
 | rounded       | boolean       | false    | Apply 8px corners to all tiles. Defaults to `false` (square).                                                                |
 
-The flags are independent and apply to the whole set. Supply the outer page container to control its width.
+The options are independent and apply to the whole set. Use a page container to control the set's width.
 
-The parent is optional. You can still use `onsCard` with manually authored grid markup, as shown below.
+For a manual layout, use `onsCard` with the grid markup below.
 
 ## Headline figure layout
 
-Headline feature cards use two shared grid rows. `onsCard` adds these wrappers automatically:
+Within a set, headline feature cards use two shared grid rows. `onsCard` adds these wrappers automatically:
 
 - `ons-card__heading`: image, title and optional subtitle.
 - `ons-card__content`: figure, supporting text and optional list, separated by an 8px gap at the default font size.
@@ -59,19 +59,19 @@ For example, to apply both options:
 
 Modifiers apply only to headline feature cards in that set, not standard cards, cards without figures, standalone cards or nested sets.
 
-The previous per-card `figureAlignment` and `rounded` options, and `ons-card--figure-bottom` and `ons-card--rounded` classes, are no longer supported. Use the parent flags or set-level classes instead.
-
 ### Examples
 
 - [Manual grid layout](example-card-set-with-headline-figures.html): short content using `onsCard` and grid wrappers.
 - [Long content](example-card-set-with-headline-figures-long-content.html): parent macro with wrapping headings, figures and text.
-- [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both flags.
+- [Bottom aligned and rounded](example-card-set-with-headline-figures-bottom-aligned-rounded.html): parent macro with both options.
 
-Sets use responsive gutters, with a `1rem` gap between tiles on mobile, including when they sit side by side. Two or three tiles stack when there is not enough space; three tiles also stack below a viewport width of `980px`. Four tiles display in pairs before stacking. Sets of five or more wrap automatically.
+Tiles have a `1rem` gap below a viewport width of `740px`, including when they sit side by side. From `740px`, they use the grid gutter.
+
+Two or three tiles sit in one row when there is enough space; otherwise they stack. Three tiles always stack below a viewport width of `980px`. Four tiles go from one row to two rows of two, then stack as space decreases. Sets of five or more wrap automatically.
 
 ## Feature card links
 
-Setting `title.url` makes the whole feature tile clickable. Secondary links remain independently clickable. Standard cards keep title-only links.
+Setting `title.url` makes the whole feature tile clickable. Secondary links remain independently clickable. On standard cards, `title.url` links only the title and any image.
 
 ## Image
 
